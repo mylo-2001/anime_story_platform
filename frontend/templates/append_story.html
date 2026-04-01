@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Συνέχεια Ιστορίας - {{ story.title }}{% endblock %}
+{% block additional_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/append_story.css') }}?v={{ range(1, 100000) | random }}">{% endblock %}
+{% block content %}
+<div class="append-story-container">
+    <div class="append-story-card">
+        <div class="append-story-header">
+            <h2>Συνέχεια Ιστορίας: {{ story.title }}</h2>
+            <p>Προσθέστε νέο περιεχόμενο στην ιστορία σας</p>
+        </div>
+        <form method="POST" class="story-form" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label>Υπάρχον Περιεχόμενο Ιστορίας</label>
+                <div class="existing-content">
+                    <p>{{ story.content }}</p>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="chapter_number">Αριθμός Κεφαλαίου</label>
+                <input type="number" id="chapter_number" name="chapter_number" value="{{ initial_chapter_number }}" min="1">
+            </div>
+            <div class="form-group">
+                <label for="chapter_title">Τίτλος Κεφαλαίου (προαιρετικό)</label>
+                <input type="text" id="chapter_title" name="chapter_title" placeholder="Εισάγετε τίτλο κεφαλαίου...">
+            </div>
+            <div class="form-group">
+                <label for="new_content">Νέο Περιεχόμενο</label>
+                <div class="ai-assistance-container">
+                    <div class="ai-buttons">
+                        <button type="button" id="ai-continue-append" class="ai-btn">🤖 Συνέχεια</button>
+                        <button type="button" id="ai-improve-append" class="ai-btn">✨ Βελτίωση</button>
+                        <button type="button" id="ai-expand-append" class="ai-btn">📝 Επέκταση</button>
+                    </div>
+                    <textarea id="new_content" name="new_content" rows="12"
+                              placeholder="Γράψτε τη συνέχεια της ιστορίας σας εδώ..."></textarea>
+                    <div id="ai-suggestion-append" class="ai-suggestion">
+                        <div class="suggestion-header">
+                            <span>💡 Πρόταση AI:</span>
+                            <button type="button" id="apply-suggestion-append" class="apply-btn">Εφαρμογή</button>
+                            <button type="button" id="dismiss-suggestion-append" class="dismiss-btn">Απόρριψη</button>
+                        </div>
+                        <div id="suggestion-text-append" class="suggestion-text"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="submit-btn">Προσθήκη Συνέχειας</button>
+                <a href="{{ url_for('stories.story_detail', story_id=story.id) }}" class="cancel-btn">Ακύρωση</a>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chapterTitleInput = document.getElementById('chapter_title');
+    const newContentTextarea = document.getElementById('new_content');
+
+    {% if initial_chapter_title %}
+    if (chapterTitleInput && !chapterTitleInput.value) {
+        chapterTitleInput.value = {{ initial_chapter_title|tojson }};
+    }
+    {% endif %}
+
+    {% if initial_new_content %}
+    if (newContentTextarea && !newContentTextarea.value.trim()) {
+        newContentTextarea.value = {{ initial_new_content|tojson }};
+    }
+    {% endif %}
+});
+</script>
+{% endblock %}

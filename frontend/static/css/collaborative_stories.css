@@ -1,0 +1,215 @@
+/* ============================================
+   Collaborative Stories Page Styles
+   ============================================ */
+
+.hero-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-outline-light {
+    border-color: rgba(255, 255, 255, 0.5);
+    color: white;
+    background: transparent;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: white;
+    color: white;
+    transform: translateY(-1px);
+}
+
+.story-card {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--color-bg-primary);
+}
+
+.story-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.card-img-wrapper {
+    position: relative;
+    overflow: hidden;
+}
+
+.img-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.1));
+    pointer-events: none;
+}
+
+.bg-gradient-primary {
+    background: var(--gradient-button);
+}
+
+.card-title a {
+    color: var(--color-text-primary);
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.card-title a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
+
+.story-meta .badge {
+    font-size: 0.75rem;
+    padding: 0.4em 0.8em;
+}
+
+.like-count .heart-icon {
+    transition: color 0.2s;
+    cursor: pointer;
+}
+
+.like-count .heart-icon:hover {
+    color: #e74c3c;
+}
+
+.btn-outline-primary {
+    border-color: var(--color-accent, #0ea5e9);
+    color: var(--color-accent, #0ea5e9);
+    background: var(--color-bg-primary, white);
+    transition: all 0.3s ease;
+}
+
+.btn-outline-primary:hover {
+    background: linear-gradient(135deg, var(--color-accent, #0ea5e9) 0%, #38bdf8 100%);
+    border-color: var(--color-accent, #0ea5e9);
+    color: var(--color-bg-primary, white);
+    transform: translateY(-1px);
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    border-radius: 20px;
+    background: var(--gradient-hero);
+    color: white;
+}
+
+.page-header h2 {
+    color: white;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+    font-size: 2.5rem;
+}
+
+.lead {
+    color: white;
+    font-size: 1.2rem;
+    margin-bottom: 1.5rem;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .story-card {
+        margin-bottom: 1.5rem;
+    }
+    
+    .story-meta {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 0.5rem;
+    }
+    
+    .page-header h2 {
+        font-size: 2rem;
+    }
+}
+
+/* Dark mode adjustments */
+body.dark .story-card {
+    background-color: rgba(15, 23, 42, 0.65) !important;
+    color: var(--color-text-primary);
+    border-color: rgba(14, 165, 233, 0.15);
+}
+
+body.dark .story-card:hover {
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+body.dark .card-title a {
+    color: var(--color-text-primary);
+}
+
+body.dark .card-title a:hover {
+    color: var(--color-accent, #b19cd9);
+}
+
+body.dark .story-meta {
+    color: var(--color-text-muted, #a0aec0);
+}
+
+body.dark .story-meta .badge {
+    background-color: var(--color-success);
+    color: white;
+}
+
+body.dark .page-header {
+    background: var(--gradient-hero) !important;
+}
+
+body.dark .page-header h2 {
+    color: var(--color-text-primary, #e2e8f0);
+}
+
+body.dark .lead {
+    color: var(--color-text-muted, #a0aec0);
+}
+
+/* Final button lock for collaborative_stories: match Search style */
+.hero-buttons .btn,
+.card-footer .btn,
+.text-center .btn,
+.btn-outline-light,
+.btn-outline-primary,
+.btn-primary,
+.action-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-height: 44px !important;
+    padding: 10px 22px !important;
+    border-radius: var(--radius-lg) !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Remove forced full-width/pill shape from card buttons */
+.card-footer {
+    text-align: center;
+}
+
+.card-footer .btn,
+.card-footer .btn.w-100 {
+    width: auto !important;
+}

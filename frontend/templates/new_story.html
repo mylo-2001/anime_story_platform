@@ -1,0 +1,652 @@
+{% extends "base.html" %}
+{% block title %}Νέα Ιστορία - Anime Stories{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/new_story.css') }}?v={{ range(1, 100000) | random }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/real-time-ai.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="new-story-container">
+    <div class="hero">
+        <div class="hero-content">
+            <div class="hero-icon-wrapper">
+                <i class="fas fa-feather-alt"></i>
+            </div>
+            <h1>Δημιουργία Νέας Ιστορίας</h1>
+            <p>Μοιραστείτε τη δική σας anime ιστορία με την κοινότητα</p>
+        </div>
+    </div>
+    <div class="new-story-card">
+
+        <form method="POST" class="story-form" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          
+            <div class="form-group">
+                <label for="title">
+                    <i class="fas fa-heading"></i>
+                    <span>Τίτλος Ιστορίας</span>
+                </label>
+                <input type="text" id="title" name="title"
+                       placeholder="Εισάγετε έναν συναρπαστικό τίτλο...">
+            </div>
+
+<div class="form-group ai-assistance-container">
+    <label for="content">
+        <i class="fas fa-align-left"></i>
+        <span>Περίληψη Ιστορίας</span>
+    </label>
+    <div class="ai-buttons">
+        <button type="button" class="ai-btn" data-target="summary" data-type="continue" aria-label="AI: Δημιουργία συνέχειας">
+            <i class="fas fa-robot"></i>
+            <span>Συνέχεια</span>
+        </button>
+        <button type="button" class="ai-btn" data-target="summary" data-type="improve" aria-label="AI: Βελτίωση κειμένου">
+            <i class="fas fa-sparkles"></i>
+            <span>Βελτίωση</span>
+        </button>
+        <button type="button" class="ai-btn" data-target="summary" data-type="expand" aria-label="AI: Επέκταση περιεχομένου">
+            <i class="fas fa-expand-arrows-alt"></i>
+            <span>Επέκταση</span>
+        </button>
+    </div>
+    <textarea id="content" name="summary" spellcheck="true" lang="el"
+              placeholder="Γράψτε μια σύντομη περίληψη της ιστορίας σας (2-3 προτάσεις)..."
+              aria-label="Περίληψη Ιστορίας"></textarea>
+    <div id="suggestion-summary" class="ai-suggestion hidden">
+        <div class="suggestion-header">
+            <span>💡 Πρόταση AI:</span>
+            <button type="button" class="apply-btn" data-target="summary" aria-label="Εφαρμογή πρότασης AI">Εφαρμογή</button>
+            <button type="button" class="dismiss-btn" data-target="summary" aria-label="Απόρριψη πρότασης AI">Απόρριψη</button>
+        </div>
+        <div id="suggestion-text-summary" class="suggestion-text"></div>
+    </div>
+</div>
+
+            <!-- Chapters Section -->
+            <div id="chapters-section">
+                <div class="chapter-header">
+                    <h3>
+                        <i class="fas fa-book"></i>
+                        <span>Κεφάλαια Ιστορίας</span>
+                    </h3>
+                    <button type="button" id="add-chapter-btn" class="add-chapter-btn" aria-label="Προσθήκη νέου κεφαλαίου">
+                        <i class="fas fa-plus"></i>
+                        <span>Προσθήκη Κεφαλαίου</span>
+                    </button>
+                </div>
+
+                <div class="chapters-container">
+                    <!-- Chapter 1 (required) -->
+                    <div class="chapter-item" data-chapter="1">
+                        <div class="chapter-number">
+                            <i class="fas fa-book-open"></i>
+                            <span>Κεφάλαιο 1</span>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-heading"></i>
+                                <span>Τίτλος Κεφαλαίου <span class="optional-text">(προαιρετικό)</span></span>
+                            </label>
+                            <input type="text" name="chapter_1_title" placeholder="Εισάγετε τίτλο κεφαλαίου...">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-file-alt"></i>
+                                <span>Περιεχόμενο Κεφαλαίου</span>
+                            </label>
+                    <textarea name="chapter_1_content" spellcheck="true" lang="el"
+                              placeholder="Γράψτε το περιεχόμενο του κεφαλαίου..."></textarea>
+                              <div class="ai-buttons">
+                                <button type="button" class="ai-btn" data-target="chapter_1_content" data-type="continue" aria-label="AI: Δημιουργία συνέχειας κεφαλαίου">
+                                    <i class="fas fa-robot"></i>
+                                    <span>Συνέχεια</span>
+                                </button>
+                                <button type="button" class="ai-btn" data-target="chapter_1_content" data-type="improve" aria-label="AI: Βελτίωση κεφαλαίου">
+                                    <i class="fas fa-sparkles"></i>
+                                    <span>Βελτίωση</span>
+                                </button>
+                                <button type="button" class="ai-btn" data-target="chapter_1_content" data-type="expand" aria-label="AI: Επέκταση κεφαλαίου">
+                                    <i class="fas fa-expand-arrows-alt"></i>
+                                    <span>Επέκταση</span>
+                                </button>
+                              </div>
+                              <div class="ai-suggestion hidden" id="suggestion-chapter_1_content">
+                                <div class="suggestion-header">
+                                    <span>Πρόταση AI</span>
+                                    <div>
+                                        <button type="button" class="apply-btn" data-target="chapter_1_content" aria-label="Εφαρμογή πρότασης AI">Εφαρμογή</button>
+                                        <button type="button" class="dismiss-btn" data-target="chapter_1_content" aria-label="Απόρριψη πρότασης AI">Απόρριψη</button>
+                                    </div>
+                                </div>
+                                <div class="suggestion-text" id="suggestion-text-chapter_1_content"></div>
+                            </div>
+                        </div>
+                        </div>
+                        <button type="button" class="remove-chapter-btn hidden">Αφαίρεση</button>
+                    </div>
+                </div>
+            </div>
+
+            
+
+            <div class="form-actions">
+                <button type="submit" class="submit-btn" aria-label="Δημοσίευση ιστορίας">
+                    Δημοσίευση
+                </button>
+                <a href="{{ url_for('main.index') }}" class="cancel-btn" aria-label="Ακύρωση και επιστροφή στην αρχική">
+                    <i class="fas fa-times"></i>
+                    <span>Ακύρωση</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let chapterCount = 1;
+
+    // Chapter management
+    const addChapterBtn = document.getElementById('add-chapter-btn');
+    const chaptersContainer = document.querySelector('.chapters-container');
+
+    addChapterBtn.addEventListener('click', function() {
+        chapterCount++;
+        const chapterItem = createChapterElement(chapterCount);
+        chaptersContainer.appendChild(chapterItem);
+        updateChapterNumbers();
+        addAIButtonToChapter(chapterItem, chapterCount);
+    });
+
+function createChapterElement(chapterNum) {
+    const chapterDiv = document.createElement('div');
+    chapterDiv.className = 'chapter-item';
+    chapterDiv.setAttribute('data-chapter', chapterNum);
+
+    chapterDiv.innerHTML = `
+        <div class="chapter-number">
+            <i class="fas fa-book-open"></i>
+            <span>Κεφάλαιο ${chapterNum}</span>
+        </div>
+        <div class="form-group">
+            <label>
+                <i class="fas fa-heading"></i>
+                <span>Τίτλος Κεφαλαίου <span class="optional-text">(προαιρετικό)</span></span>
+            </label>
+            <input type="text" name="chapter_${chapterNum}_title" placeholder="Εισάγετε τίτλο κεφαλαίου...">
+        </div>
+        <div class="form-group ai-assistance-container">
+            <label>
+                <i class="fas fa-file-alt"></i>
+                <span>Περιεχόμενο Κεφαλαίου</span>
+            </label>
+            <textarea name="chapter_${chapterNum}_content" spellcheck="true" lang="el"
+                      placeholder="Γράψτε το περιεχόμενο του κεφαλαίου..."></textarea>
+            <div class="ai-buttons">
+                <button type="button" class="ai-btn" data-target="chapter_${chapterNum}_content" data-type="continue">
+                    <i class="fas fa-robot"></i>
+                    <span>Συνέχεια</span>
+                </button>
+                <button type="button" class="ai-btn" data-target="chapter_${chapterNum}_content" data-type="improve">
+                    <i class="fas fa-sparkles"></i>
+                    <span>Βελτίωση</span>
+                </button>
+                <button type="button" class="ai-btn" data-target="chapter_${chapterNum}_content" data-type="expand">
+                    <i class="fas fa-expand-arrows-alt"></i>
+                    <span>Επέκταση</span>
+                </button>
+            </div>
+            <div class="ai-suggestion hidden" id="suggestion-chapter_${chapterNum}_content">
+                <div class="suggestion-header">
+                    <span>Πρόταση AI</span>
+                    <div>
+                        <button type="button" class="apply-btn" data-target="chapter_${chapterNum}_content">Εφαρμογή</button>
+                        <button type="button" class="dismiss-btn" data-target="chapter_${chapterNum}_content">Απόρριψη</button>
+                    </div>
+                </div>
+                <div class="suggestion-text" id="suggestion-text-chapter_${chapterNum}_content"></div>
+            </div>
+        </div>
+        <button type="button" class="remove-chapter-btn">
+            <i class="fas fa-trash"></i>
+            <span>Αφαίρεση</span>
+        </button>
+    `;
+
+    // Add remove functionality
+    const removeBtn = chapterDiv.querySelector('.remove-chapter-btn');
+    removeBtn.addEventListener('click', function() {
+        chapterDiv.remove();
+        updateChapterNumbers();
+        chapterCount--;
+    });
+
+    return chapterDiv;
+}
+
+    function updateChapterNumbers() {
+        const chapterItems = chaptersContainer.querySelectorAll('.chapter-item');
+        chapterItems.forEach((item, index) => {
+            const chapterNum = index + 1;
+            item.setAttribute('data-chapter', chapterNum);
+            const chapterNumberEl = item.querySelector('.chapter-number');
+            if (chapterNumberEl) {
+                const chapterNumberText = chapterNumberEl.querySelector('span');
+                if (chapterNumberText) {
+                    chapterNumberText.textContent = `Κεφάλαιο ${chapterNum}`;
+                } else {
+                    chapterNumberEl.textContent = `Κεφάλαιο ${chapterNum}`;
+                }
+            }
+
+            // Update input names and AI button data-target and suggestion ids
+            const titleInput = item.querySelector('input[type="text"]');
+            const contentTextarea = item.querySelector('textarea');
+            const aiBtns = item.querySelectorAll('.ai-btn');
+            const suggestionDiv = item.querySelector('.ai-suggestion');
+            const suggestionTextDiv = item.querySelector('.suggestion-text');
+            const applyBtns = item.querySelectorAll('.apply-btn');
+            const dismissBtns = item.querySelectorAll('.dismiss-btn');
+
+            if (titleInput) titleInput.name = `chapter_${chapterNum}_title`;
+            if (contentTextarea) contentTextarea.name = `chapter_${chapterNum}_content`;
+            aiBtns.forEach(aiBtn => {
+                aiBtn.setAttribute('data-target', `chapter_${chapterNum}_content`);
+            });
+            if (suggestionDiv) {
+                suggestionDiv.id = `suggestion-chapter_${chapterNum}_content`;
+                suggestionDiv.classList.add('hidden');
+            }
+            if (suggestionTextDiv) {
+                suggestionTextDiv.id = `suggestion-text-chapter_${chapterNum}_content`;
+                suggestionTextDiv.textContent = '';
+            }
+            applyBtns.forEach(applyBtn => {
+                applyBtn.setAttribute('data-target', `chapter_${chapterNum}_content`);
+            });
+            dismissBtns.forEach(dismissBtn => {
+                dismissBtn.setAttribute('data-target', `chapter_${chapterNum}_content`);
+            });
+        });
+    }
+
+    // Poll functionality
+    const hasPollCheckbox = document.getElementById('has_poll');
+    const pollSection = document.getElementById('poll-section');
+    const pollInputs = document.querySelectorAll('#poll_question, #poll_option_a, #poll_option_b');
+
+    function togglePollRequired(required) {
+        pollInputs.forEach(input => {
+            input.required = required;
+        });
+    }
+
+    if (hasPollCheckbox) {
+        hasPollCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                pollSection.classList.remove('hidden');
+                togglePollRequired(true);
+                // Focus on the first poll input
+                pollInputs[0].focus();
+            } else {
+                pollSection.classList.add('hidden');
+                togglePollRequired(false);
+                // Clear poll fields
+                pollInputs.forEach(input => input.value = '');
+            }
+        });
+
+        // Initial state: ensure required is false if unchecked
+        if (!hasPollCheckbox.checked) {
+            pollSection.classList.add('hidden');
+            togglePollRequired(false);
+        }
+    }
+
+    // Validate form fields
+    document.querySelector('.story-form').addEventListener('submit', function(e) {
+        // Validate chapters
+        const chapterItems = chaptersContainer.querySelectorAll('.chapter-item');
+        let hasValidChapter = false;
+
+        chapterItems.forEach(item => {
+            const contentTextarea = item.querySelector('textarea');
+            if (contentTextarea && contentTextarea.value.trim()) {
+                hasValidChapter = true;
+            }
+        });
+
+        if (!hasValidChapter) {
+            e.preventDefault();
+            alert('Πρέπει να έχετε τουλάχιστον ένα κεφάλαιο με περιεχόμενο.');
+            return false;
+        }
+
+        // Validate poll if checked
+        if (hasPollCheckbox && hasPollCheckbox.checked) {
+            const pollQuestion = document.getElementById('poll_question').value.trim();
+            const optionA = document.getElementById('poll_option_a').value.trim();
+            const optionB = document.getElementById('poll_option_b').value.trim();
+
+            if (!pollQuestion || !optionA || !optionB) {
+                e.preventDefault();
+                alert('Παρακαλώ συμπληρώστε όλα τα πεδία της δημοσκόπησης.');
+                return false;
+            }
+
+            if (optionA === optionB) {
+                e.preventDefault();
+                alert('Οι επιλογές της δημοσκόπησης πρέπει να είναι διαφορετικές.');
+                return false;
+            }
+        }
+    });
+
+    // AI Help button functionality
+function addAIButtonToChapter(chapterItem, chapterNum) {
+    const aiBtns = chapterItem.querySelectorAll('.ai-btn');
+    aiBtns.forEach(aiBtn => {
+        aiBtn.addEventListener('click', handleAIHelpClick);
+    });
+    const applyBtn = chapterItem.querySelector('.apply-btn');
+    if (applyBtn) {
+        applyBtn.addEventListener('click', handleApplySuggestion);
+    }
+    const dismissBtn = chapterItem.querySelector('.dismiss-btn');
+    if (dismissBtn) {
+        dismissBtn.addEventListener('click', handleDismissSuggestion);
+    }
+}
+
+    // Add AI button event listeners for existing chapter 1
+    const initialAIButtons = document.querySelectorAll('.ai-btn[data-target="chapter_1_content"]');
+    initialAIButtons.forEach(btn => {
+        btn.addEventListener('click', handleAIHelpClick);
+    });
+    const initialApplyBtn = document.querySelector('.apply-btn[data-target="chapter_1_content"]');
+    if (initialApplyBtn) {
+        initialApplyBtn.addEventListener('click', handleApplySuggestion);
+    }
+    const initialDismissBtn = document.querySelector('.dismiss-btn[data-target="chapter_1_content"]');
+    if (initialDismissBtn) {
+        initialDismissBtn.addEventListener('click', handleDismissSuggestion);
+    }
+
+    // AI buttons for summary
+    const summaryAIButtons = document.querySelectorAll('.ai-btn[data-target="summary"]');
+    summaryAIButtons.forEach(btn => {
+        btn.addEventListener('click', handleAIHelpClick);
+    });
+    const summaryApplyBtn = document.querySelector('.apply-btn[data-target="summary"]');
+    if (summaryApplyBtn) {
+        summaryApplyBtn.addEventListener('click', handleApplySuggestion);
+    }
+    const summaryDismissBtn = document.querySelector('.dismiss-btn[data-target="summary"]');
+    if (summaryDismissBtn) {
+        summaryDismissBtn.addEventListener('click', handleDismissSuggestion);
+    }
+
+    function handleAIHelpClick(event) {
+        const button = event.currentTarget;
+        const targetName = button.getAttribute('data-target');
+        const type = button.getAttribute('data-type') || 'improve';
+        const textarea = document.querySelector(`[name="${targetName}"]`);
+        if (!textarea) return;
+
+        const text = textarea.value.trim();
+        if (text.length < 10) {
+            alert('Το κείμενο πρέπει να είναι τουλάχιστον 10 χαρακτήρες για να χρησιμοποιήσετε την AI βοήθεια.');
+            return;
+        }
+
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Φόρτωση...';
+
+        // Collect previous chapters content for context
+        const previousChapters = [];
+        if (targetName.startsWith('chapter_')) {
+            const currentChapterNum = parseInt(targetName.match(/chapter_(\d+)_content/)?.[1] || '0');
+            // Get all previous chapters (before current)
+            for (let i = 1; i < currentChapterNum; i++) {
+                const prevChapterTextarea = document.querySelector(`[name="chapter_${i}_content"]`);
+                const prevChapterTitle = document.querySelector(`[name="chapter_${i}_title"]`);
+                if (prevChapterTextarea && prevChapterTextarea.value.trim()) {
+                    previousChapters.push({
+                        number: i,
+                        title: prevChapterTitle ? prevChapterTitle.value.trim() : `Κεφάλαιο ${i}`,
+                        content: prevChapterTextarea.value.trim()
+                    });
+                }
+            }
+        }
+
+        fetch('/ai_suggestion', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                text: text,
+                type: type,
+                target: targetName,  // Send target to identify if it's summary or chapter
+                previous_chapters: previousChapters  // Send previous chapters for context
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.text().then(text => {
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${text}`);
+                });
+            }
+            return response.json().then(data => {
+                return data;
+            }).catch(jsonError => {
+                // If JSON parsing fails, return the text as error
+                return response.text().then(text => {
+                    throw new Error(`Invalid JSON response: ${text}`);
+                });
+            });
+        })
+        .then(data => {
+            const suggestionDiv = document.getElementById(`suggestion-${targetName}`);
+            const suggestionTextDiv = document.getElementById(`suggestion-text-${targetName}`);
+            const applyBtn = document.querySelector(`.apply-btn[data-target="${targetName}"]`);
+            if (suggestionDiv && suggestionTextDiv && applyBtn) {
+                suggestionTextDiv.textContent = data.suggestion || 'Δεν βρέθηκε πρόταση.';
+                applyBtn.setAttribute('data-type', type);
+                suggestionDiv.classList.remove('hidden');
+            }
+        })
+        .catch(error => {
+            if (error.message.includes('Το κείμενο πρέπει να είναι τουλάχιστον 10 χαρακτήρες')) {
+                alert(error.message);
+            } else {
+                alert('Σφάλμα κατά τη λήψη της πρότασης AI: ' + error.message);
+            }
+            console.error(error);
+        })
+        .finally(() => {
+            button.disabled = false;
+            button.textContent = originalText;
+        });
+    }
+
+    function handleApplySuggestion(event) {
+        const button = event.currentTarget;
+        const targetName = button.getAttribute('data-target');
+        const textarea = document.querySelector(`[name="${targetName}"]`);
+        const suggestionTextDiv = document.getElementById(`suggestion-text-${targetName}`);
+        const suggestionDiv = document.getElementById(`suggestion-${targetName}`);
+        if (textarea && suggestionTextDiv && suggestionDiv) {
+            textarea.value = suggestionTextDiv.textContent;
+            suggestionDiv.classList.add('hidden');
+        }
+    }
+
+    function handleDismissSuggestion(event) {
+        const button = event.currentTarget;
+        const targetName = button.getAttribute('data-target');
+        const suggestionDiv = document.getElementById(`suggestion-${targetName}`);
+        if (suggestionDiv) {
+            suggestionDiv.classList.add('hidden');
+        }
+    }
+
+    // Generate Full Story with AI
+    const generateFullStoryBtn = document.getElementById('generate-full-story-btn');
+    const fullStoryPromptInput = document.getElementById('full-story-prompt');
+
+    if (generateFullStoryBtn && fullStoryPromptInput) {
+        generateFullStoryBtn.addEventListener('click', function() {
+            const prompt = fullStoryPromptInput.value.trim();
+            if (!prompt) {
+                alert('Παρακαλώ εισάγετε ένα θέμα για την ιστορία.');
+                return;
+            }
+
+            const originalText = generateFullStoryBtn.textContent;
+            generateFullStoryBtn.disabled = true;
+            generateFullStoryBtn.textContent = 'Δημιουργία...';
+
+            fetch('/generate_full_story', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({
+                    prompt: prompt
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(`HTTP error! status: ${response.status}, message: ${text}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Fill the chapter 1 content
+                    const chapter1Content = document.querySelector('textarea[name="chapter_1_content"]');
+                    if (chapter1Content) {
+                        chapter1Content.value = data.story;
+                    }
+                    // Optionally set title
+                    const titleInput = document.getElementById('title');
+                    if (titleInput && !titleInput.value.trim()) {
+                        titleInput.value = `Ιστορία: ${prompt}`;
+                    }
+                    alert('Η ιστορία δημιουργήθηκε επιτυχώς! Συμπληρώστε τα υπόλοιπα πεδία και δημοσιεύστε.');
+                } else {
+                    alert('Σφάλμα: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Σφάλμα κατά τη δημιουργία της ιστορίας: ' + error.message);
+                console.error(error);
+            })
+            .finally(() => {
+                generateFullStoryBtn.disabled = false;
+                generateFullStoryBtn.textContent = originalText;
+            });
+        });
+    }
+
+    // Custom multi-select for story types
+    const typesTrigger = document.getElementById('types-trigger');
+    const typesDropdown = document.getElementById('types-dropdown');
+    const storyTypesInput = document.getElementById('story_types');
+
+    if (typesTrigger && typesDropdown && storyTypesInput) {
+        const typeBadges = typesDropdown.querySelectorAll('.type-badge');
+
+        function updateTriggerText() {
+            const selected = Array.from(typeBadges).filter(badge => badge.classList.contains('selected'));
+            const selectedTexts = selected.map(badge => badge.textContent);
+            const triggerText = selectedTexts.length > 0 ? selectedTexts.join(', ') : 'Επιλέξτε τύπους';
+            typesTrigger.querySelector('span') ? typesTrigger.querySelector('span').textContent = triggerText : typesTrigger.innerHTML = triggerText + ' <i class="fas fa-chevron-down"></i>';
+        }
+
+        // Toggle dropdown
+        typesTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isOpen = !typesDropdown.classList.contains('hidden');
+            if (isOpen) {
+                typesDropdown.classList.add('hidden');
+                typesTrigger.querySelector('i').style.transform = 'rotate(0deg)';
+            } else {
+                typesDropdown.classList.remove('hidden');
+                typesTrigger.querySelector('i').style.transform = 'rotate(180deg)';
+            }
+        });
+
+        // Handle badge clicks
+        typeBadges.forEach(badge => {
+            badge.addEventListener('click', function(e) {
+                e.stopPropagation();
+                badge.classList.toggle('selected');
+                const selectedValues = Array.from(typeBadges)
+                    .filter(b => b.classList.contains('selected'))
+                    .map(b => b.getAttribute('data-value'));
+                storyTypesInput.value = selectedValues.join(', ');
+                updateTriggerText();
+            });
+        });
+
+        // Close on outside click
+        document.addEventListener('click', function() {
+            if (!typesDropdown.classList.contains('hidden')) {
+                typesDropdown.classList.add('hidden');
+                typesTrigger.querySelector('i').style.transform = 'rotate(0deg)';
+            }
+        });
+    }
+    
+    // Remove all required attributes to prevent browser validation
+    const storyForm = document.querySelector('.story-form');
+    if (storyForm) {
+        const inputs = storyForm.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.removeAttribute('required');
+            // Also remove via JavaScript property
+            if (input.required !== undefined) {
+                input.required = false;
+            }
+            // Remove validation classes
+            input.addEventListener('invalid', function(e) {
+                e.preventDefault();
+                this.setCustomValidity('');
+            });
+        });
+        
+        // Remove error classes from form groups
+        const formGroups = storyForm.querySelectorAll('.form-group');
+        formGroups.forEach(group => {
+            group.classList.remove('has-error', 'has-success');
+        });
+        
+        // Hide all error messages
+        const errorMessages = storyForm.querySelectorAll('.form-error-message');
+        errorMessages.forEach(msg => {
+            msg.style.display = 'none';
+        });
+        
+        // Prevent form validation
+        storyForm.addEventListener('invalid', function(e) {
+            e.preventDefault();
+        }, true);
+    }
+});
+</script>
+
+<!-- Summary Tracker - Save summary to session for AI context -->
+<script src="{{ url_for('static', filename='js/summary-tracker.js') }}"></script>
+<!-- Real-time AI Suggestions -->
+<script src="{{ url_for('static', filename='js/real-time-ai.js') }}"></script>
+<!-- Real-time Spell Checker -->
+<script src="{{ url_for('static', filename='js/spell-checker.js') }}"></script>
+
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Σύμπαντα - Anime Stories{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/universes.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="universes-container">
+    <div class="hero">
+        <div class="hero-content">
+            <h1>🌌 Σύμπαντα Ιστοριών</h1>
+            <p>Εξερευνήστε κοινά σύμπαντα ή δημιουργήστε το δικό σας!</p>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('universes.create_universe') }}" class="btn btn-primary">+ Δημιουργία Σύμπαντος</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="universes-grid">
+        {% for universe in universes %}
+        <div class="universe-card">
+            <div class="universe-header">
+                <h3>{{ universe.name }}</h3>
+                <div class="universe-creator">από {{ universe.creator.username }}</div>
+            </div>
+
+            <div class="universe-description">
+                <p>{{ universe.description[:200] }}{% if universe.description|length > 200 %}...{% endif %}</p>
+            </div>
+
+            {% if universe.lore %}
+            <div class="universe-lore">
+                <h4>Ιστορία:</h4>
+                <p>{{ universe.lore[:150] }}{% if universe.lore|length > 150 %}...{% endif %}</p>
+            </div>
+            {% endif %}
+
+            <div class="universe-stats">
+                <span class="members-count">👥 {{ universe.members|length }} μέλη</span>
+                <span class="stories-count">📚 {{ universe.stories|length }} ιστορίες</span>
+                {% if not universe.is_public %}
+                <span class="private-badge">🔒 Ιδιωτικό</span>
+                {% endif %}
+            </div>
+
+            <div class="universe-actions">
+                <a href="{{ url_for('universes.universe_detail', universe_id=universe.id) }}" class="view-btn" aria-label="Εξερεύνηση σύμπαντος {{ universe.name }}">
+                    <i class="fas fa-globe"></i> Εξερεύνηση
+                </a>
+                {% if current_user.is_authenticated and current_user.id != universe.creator_id %}
+                    {% set is_member = universe.members|selectattr('user_id', 'equalto', current_user.id)|list|length > 0 %}
+                    {% if is_member %}
+                    <span class="member-status">Μέλος</span>
+                    {% else %}
+                    <button class="join-btn" data-universe-id="{{ universe.id }}" aria-label="Συμμετοχή στο σύμπαν {{ universe.name }}">
+                        <i class="fas fa-plus"></i> {% if universe.is_public %}Συμμετοχή{% else %}Αίτημα Συμμετοχής{% endif %}
+                    </button>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="no-universes">
+            <div class="no-universes-icon">🌌</div>
+            <h3>Δεν υπάρχουν σύμπαντα ακόμα</h3>
+            <p>Γίνετε ο πρώτος που θα δημιουργήσει ένα κοινό σύμπαν!</p>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('universes.create_universe') }}" class="create-btn">Δημιουργία Σύμπαντος</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    
+    // Handle join universe
+    document.querySelectorAll('.join-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const universeId = this.dataset.universeId;
+            const universeCard = this.closest('.universe-card');
+            const universeName = universeCard.querySelector('h3').textContent;
+
+            if (confirm(`Θέλετε να συμμετάσχετε στο σύμπαν "${universeName}"?`)) {
+                fetch('/join_universe/' + universeId, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken,
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                        location.reload();
+                    } else {
+                        alert(data.error || 'Σφάλμα κατά την συμμετοχή');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Σφάλμα κατά την αποστολή');
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

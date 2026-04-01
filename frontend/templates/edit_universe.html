@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Επεξεργασία Σύμπαντος - Anime Stories{% endblock %}
+{% block additional_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/edit_universe.css') }}?v={{ range(1, 100000) | random }}">{% endblock %}
+{% block content %}
+<div class="create-universe-container">
+    <div class="create-universe-header">
+        <h1>🌌 Επεξεργασία Σύμπαντος</h1>
+        <p>Επεξεργαστείτε τις λεπτομέρειες του σύμπαντος σας</p>
+    </div>
+
+    <div class="create-universe-form">
+        <form method="POST" class="universe-form" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="name">Όνομα Σύμπαντος *</label>
+                <input type="text" id="name" name="name"
+                       value="{{ universe.name }}"
+                       placeholder="π.χ. 'Το Σύμπαν των Νίντζα'">
+                <small>Επιλέξτε ένα μοναδικό και περιγραφικό όνομα</small>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Περιγραφή *</label>
+                <textarea id="description" name="description" rows="4"
+                          placeholder="Περιγράψτε το σύμπαν σας...">{{ universe.description }}</textarea>
+                <small>Μια σύντομη περιγραφή του κόσμου σας</small>
+            </div>
+
+            <div class="form-group">
+                <label for="lore">Ιστορία/Background (Προαιρετικό)</label>
+                <textarea id="lore" name="lore" rows="6"
+                          placeholder="Περιγράψτε την ιστορία και το background του σύμπαντος...">{{ universe.lore or '' }}</textarea>
+                <small>Λεπτομέρειες για την ιστορία και το lore του κόσμου</small>
+            </div>
+
+            <div class="form-group">
+                <label for="rules">Κανόνες και Οδηγίες (Προαιρετικό)</label>
+                <textarea id="rules" name="rules" rows="4"
+                          placeholder="Κανόνες για τους συγγραφείς που συμμετέχουν...">{{ universe.rules or '' }}</textarea>
+                <small>Οδηγίες και κανόνες για τη συμμετοχή στο σύμπαν</small>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="is_public" name="is_public" {% if universe.is_public %}checked{% endif %}>
+                    <span class="checkmark"></span>
+                    Δημόσιο Σύμπαν
+                </label>
+                <small>Αν δεν είναι επιλεγμένο, μόνο εσείς μπορείτε να προσκαλείτε μέλη</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="submit-btn">Ενημέρωση Σύμπαντος</button>
+                <a href="{{ url_for('universes.universe_detail', universe_id=universe.id) }}" class="cancel-btn">Ακύρωση</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const form = document.querySelector('form');
+    const nameInput = document.getElementById('name');
+
+    form.addEventListener('submit', function(e) {
+        const name = nameInput.value.trim();
+
+        if (name.length < 3) {
+            e.preventDefault();
+            alert('Το όνομα του σύμπαντος πρέπει να έχει τουλάχιστον 3 χαρακτήρες.');
+            return;
+        }
+
+        if (name.length > 100) {
+            e.preventDefault();
+            alert('Το όνομα του σύμπαντος δεν μπορεί να υπερβαίνει τους 100 χαρακτήρες.');
+            return;
+        }
+
+        // Check for special characters that might cause issues
+        const invalidChars = /[<>"/\\|?*\x00-\x1f]/;
+        if (invalidChars.test(name)) {
+            e.preventDefault();
+            alert('Το όνομα περιέχει μη έγκυρους χαρακτήρες.');
+            return;
+        }
+    });
+
+    // Auto-resize textareas
+    document.querySelectorAll('textarea').forEach(textarea => {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+    });
+    
+    // Remove all required attributes to prevent browser validation
+    const universeForm = document.querySelector('.universe-form');
+    if (universeForm) {
+        const inputs = universeForm.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.removeAttribute('required');
+            if (input.required !== undefined) {
+                input.required = false;
+            }
+            input.addEventListener('invalid', function(e) {
+                e.preventDefault();
+                this.setCustomValidity('');
+            });
+        });
+        
+        // Remove error classes from form groups
+        const formGroups = universeForm.querySelectorAll('.form-group');
+        formGroups.forEach(group => {
+            group.classList.remove('has-error', 'has-success');
+        });
+        
+        // Hide all error messages
+        const errorMessages = universeForm.querySelectorAll('.form-error-message');
+        errorMessages.forEach(msg => {
+            msg.style.display = 'none';
+        });
+        
+        // Prevent form validation
+        universeForm.addEventListener('invalid', function(e) {
+            e.preventDefault();
+        }, true);
+    }
+});
+</script>
+{% endblock %}

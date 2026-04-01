@@ -1,0 +1,56 @@
+/* ============================================
+   Performance Optimizations
+   ============================================ */
+
+/* Will-change hints for animations */
+.loading-spinner,
+.social-icon,
+.nav-page-btn {
+    will-change: transform;
+}
+
+/* Contain layout for better performance */
+.footer-container,
+.header-container,
+.page-container {
+    contain: layout style;
+}
+
+/* GPU acceleration for transforms */
+.btn,
+.card,
+.modal {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
+
+/* Optimize font rendering */
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Reduce repaints on scroll */
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+/* Lazy load images */
+img[loading="lazy"] {
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+img[loading="lazy"].loaded {
+    opacity: 1;
+}
+
+/* Content visibility for long lists */
+.story-list-item,
+.notification-item {
+    content-visibility: auto;
+    contain-intrinsic-size: 200px;
+}

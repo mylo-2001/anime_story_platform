@@ -1,0 +1,396 @@
+/* ============================================
+   Notifications Page Styles
+   ============================================ */
+
+/* CSS Variables - Standardized to use global tokens */
+:root {
+    --notif-primary: var(--color-accent);
+    --notif-primary-dark: var(--color-accent-dark);
+    --notif-secondary: var(--color-accent-light);
+    --notif-success: var(--color-accent);
+    --notif-success-dark: var(--color-accent-dark);
+    --notif-border-radius: var(--radius-lg);
+    --notif-transition: all 0.3s ease;
+}
+
+/* ============================================
+   Container & Layout
+   ============================================ */
+
+.notifications-container {
+    min-height: calc(100vh - 200px);
+    padding: 20px;
+    background: transparent !important;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 40px;
+    color: white;
+}
+
+.hero h1 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #ffffff, #e2e8f0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero p {
+    font-size: 1.2em;
+    margin-bottom: 20px;
+    opacity: 0.9;
+}
+
+.notifications-content {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* ============================================
+   Notifications List
+   ============================================ */
+
+.notifications-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.notification-item {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: var(--notif-border-radius);
+    padding: 20px;
+    box-shadow: var(--notif-shadow-sm);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: var(--notif-transition);
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.notification-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--notif-shadow-md);
+}
+
+.notification-item.unread {
+    border-left: 4px solid var(--notif-primary);
+    background: rgba(102, 126, 234, 0.05);
+}
+
+.notification-icon {
+    font-size: 1.5em;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-content p {
+    color: #0f172a !important;
+    margin: 0 0 10px 0;
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+.notification-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.notification-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    background: rgba(14, 165, 233, 0.15);
+    color: var(--color-accent);
+}
+
+.notification-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.join-approve-btn,
+.join-reject-btn {
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.85em;
+    cursor: pointer;
+    background: transparent;
+    border: 2px solid transparent;
+    transition: var(--notif-transition);
+}
+
+.join-approve-btn {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+.join-approve-btn:hover {
+    background: rgba(14, 165, 233, 0.1);
+}
+
+.join-reject-btn {
+    border-color: #ef4444;
+    color: #b91c1c;
+}
+
+.join-reject-btn:hover {
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.join-approve-btn:focus-visible,
+.join-reject-btn:focus-visible {
+    outline: 3px solid rgba(102, 126, 234, 0.3);
+    outline-offset: 2px;
+}
+.notification-date {
+    color: #475569 !important;
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+/* ============================================
+   Buttons
+   ============================================ */
+
+.mark-read-btn {
+    padding: 6px 12px;
+    background: var(--notif-primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.8em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--notif-transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mark-read-btn:hover {
+    background: var(--notif-primary-dark);
+    transform: translateY(-1px);
+}
+
+.mark-read-btn:focus-visible {
+    outline: 3px solid var(--notif-primary);
+    outline-offset: 2px;
+}
+
+.view-btn {
+    display: inline-block;
+    padding: 8px 16px;
+    background: var(--gradient-button);
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9em;
+    transition: var(--notif-transition);
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3);
+}
+
+.view-btn:hover {
+    transform: translateY(-1px);
+    background: var(--gradient-button-hover);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
+}
+
+.view-btn:focus-visible {
+    outline: 3px solid var(--notif-success);
+    outline-offset: 2px;
+}
+
+.notifications-actions {
+    text-align: center;
+}
+
+.mark-all-btn {
+    padding: 12px 25px;
+    background: linear-gradient(135deg, var(--notif-primary), var(--notif-secondary));
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 1em;
+    cursor: pointer;
+    transition: var(--notif-transition);
+    box-shadow: var(--notif-shadow-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mark-all-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--notif-shadow-md);
+}
+
+.mark-all-btn:focus-visible {
+    outline: 3px solid var(--notif-primary);
+    outline-offset: 2px;
+}
+
+.mark-all-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.no-notifications {
+    text-align: center;
+    padding: 80px 20px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    color: #4a5568;
+}
+
+.no-notifications-icon {
+    font-size: 4em;
+    margin-bottom: 20px;
+    opacity: 0.6;
+}
+
+.no-notifications h3 {
+    font-size: 1.5em;
+    margin-bottom: 10px;
+    color: #4a5568;
+}
+
+.no-notifications p {
+    font-size: 1.1em;
+    color: #718096;
+    margin-bottom: 20px;
+}
+
+/* ============================================
+   Dark Mode Support
+   ============================================ */
+
+body.dark .notifications-container {
+    background: transparent !important;
+}
+
+body.dark .notification-item {
+    background: rgba(15, 23, 42, 0.65) !important;
+    border-color: rgba(14, 165, 233, 0.15);
+    backdrop-filter: blur(12px);
+    color: var(--color-text-primary);
+}
+
+body.dark .notification-item.unread {
+    background: rgba(14, 165, 233, 0.1) !important;
+    border-left-color: var(--color-accent);
+}
+
+body.dark .notification-content p {
+    color: #e2e8f0 !important;
+}
+
+body.dark .notification-date {
+    color: #a0aec0 !important;
+}
+
+body.dark .no-notifications {
+    background: rgba(45, 55, 72, 0.95);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+}
+
+body.dark .no-notifications h3 {
+    color: #e2e8f0 !important;
+}
+
+body.dark .no-notifications p {
+    color: #a0aec0 !important;
+}
+
+body.dark .hero h1 {
+    background: linear-gradient(135deg, #f9fafb, #e5e7eb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+body.dark .hero p {
+    color: rgba(249, 250, 251, 0.9);
+}
+
+/* ============================================
+   Responsive Design
+   ============================================ */
+
+@media (max-width: 768px) {
+    .notifications-container {
+        padding: 15px;
+    }
+
+    .hero h1 {
+        font-size: 2em;
+    }
+
+    .hero p {
+        font-size: 1em;
+    }
+
+    .notification-item {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .notification-meta {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .mark-all-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero h1 {
+        font-size: 1.75em;
+    }
+
+    .notification-item {
+        padding: 15px;
+    }
+}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}500 - Σφάλμα Διακομιστή{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/error-pages.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="error-container">
+    <div class="error-content">
+        <div class="error-icon">⚠️</div>
+        <h1 class="error-title">500</h1>
+        <h2 class="error-subtitle">Σφάλμα Διακομιστή</h2>
+        <p class="error-message">
+            Κάτι πήγε στραβά στον διακομιστή. Παρακαλώ δοκιμάστε ξανά αργότερα.
+        </p>
+        <div class="error-actions">
+            <a href="{{ url_for('main.index') }}" class="error-btn primary">
+                <i class="fas fa-home"></i> Επιστροφή στην Αρχική
+            </a>
+            <button onclick="location.reload()" class="error-btn secondary">
+                <i class="fas fa-redo"></i> Ανανέωση Σελίδας
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

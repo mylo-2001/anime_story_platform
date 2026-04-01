@@ -1,0 +1,326 @@
+/* ============================================
+   Chapter Page Styles
+   ============================================ */
+
+.chapter-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0;
+    padding: 15px;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.back-to-story {
+    background: #0ea5e9;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.3s ease;
+}
+
+.back-to-story:hover {
+    background: #5a67d8;
+}
+
+.chapter-info {
+    text-align: center;
+    flex: 1;
+}
+
+.chapter-title {
+    display: block;
+    font-size: 1.2em;
+    font-weight: 600;
+    color: #4a5568;
+    margin-bottom: 5px;
+}
+
+.chapter-number {
+    display: block;
+    color: #718096;
+    font-size: 0.9em;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.nav-btn {
+    padding: 8px 15px;
+    background: #f7fafc;
+    color: #4a5568;
+    text-decoration: none;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.nav-btn:hover {
+    background: #edf2f7;
+    border-color: #cbd5e0;
+}
+
+.chapter-content {
+    margin: 30px 0;
+    line-height: 1.8;
+    font-size: 1.1em;
+}
+
+.chapter-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 30px;
+    padding: 20px;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.chapter-actions-group {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.chapter-interactions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.chapter-author-actions {
+    display: flex;
+    justify-content: center;
+    padding-top: 15px;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* Keep chapter CTA exactly aligned with unified site button style */
+.chapter-author-actions .action-btn,
+.chapter-author-actions .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 30px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.like-btn, .favorite-btn {
+    padding: 10px 20px;
+    border: 2px solid #0ea5e9;
+    background: var(--color-bg-primary, white);
+    color: #0ea5e9;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.like-btn:hover, .favorite-btn:hover {
+    background: #0ea5e9;
+    color: white;
+    transform: translateY(-1px);
+}
+
+.like-btn.liked, .favorite-btn.favorited {
+    background: #0ea5e9;
+    color: white;
+}
+
+.favorite-btn.favorited {
+    background: #e74c3c;
+    border-color: #e74c3c;
+}
+
+.favorite-btn.favorited:hover {
+    background: #c0392b;
+    border-color: #c0392b;
+}
+
+/* Message Toast Styles */
+.message-toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    border-radius: 5px;
+    color: white;
+    font-weight: bold;
+    z-index: 10000;
+    animation: slideIn 0.3s ease-out;
+}
+
+.message-toast.success {
+    background-color: #4CAF50;
+}
+
+.message-toast.error {
+    background-color: #f44336;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+/* Dark mode support */
+body.dark .chapter-navigation {
+    background: rgba(177, 156, 217, 0.05);
+    border-color: #4a5568;
+}
+
+body.dark .chapter-title {
+    color: #e2e8f0;
+}
+
+body.dark .chapter-number {
+    color: #a0aec0;
+}
+
+body.dark .chapter-actions {
+    background: rgba(177, 156, 217, 0.05);
+    border-color: #4a5568;
+}
+
+body.dark .chapter-author-actions {
+    border-top-color: #4a5568;
+}
+
+body.dark .chapter-author-actions .action-btn,
+body.dark .chapter-author-actions .btn-primary,
+body.light .chapter-author-actions .action-btn,
+body.light .chapter-author-actions .btn-primary {
+    background: var(--unified-btn-bg, #000000) !important;
+    border: 2px solid var(--unified-btn-border, #38bdf8) !important;
+    color: var(--unified-btn-text, #ffffff) !important;
+}
+
+body.dark .chapter-author-actions .action-btn:hover,
+body.dark .chapter-author-actions .btn-primary:hover,
+body.light .chapter-author-actions .action-btn:hover,
+body.light .chapter-author-actions .btn-primary:hover {
+    background: var(--unified-btn-bg, #000000) !important;
+    border-color: var(--unified-btn-border-hover, #0ea5e9) !important;
+    color: var(--unified-btn-text, #ffffff) !important;
+    box-shadow: var(--unified-btn-shadow, 0 0 12px rgba(14, 165, 233, 0.5), 0 0 24px rgba(14, 165, 233, 0.3)) !important;
+}
+
+body.dark .favorite-btn.favorited {
+    border-color: #ec4899 !important;
+}
+
+body.dark .favorite-btn.favorited:hover {
+    border-color: #f472b6 !important;
+    box-shadow: 0 0 12px rgba(236, 72, 153, 0.5) !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .chapter-actions-group,
+    .chapter-interactions {
+        flex-direction: column;
+    }
+    
+    .chapter-actions-group .action-btn,
+    .chapter-interactions .like-btn,
+    .chapter-interactions .favorite-btn {
+        width: 100%;
+    }
+}
+
+/* Hide all browser validation indicators */
+.like-form input::-webkit-validation-bubble-message,
+.like-form input::-webkit-validation-bubble-icon,
+.like-form input::-webkit-validation-bubble-arrow,
+.like-form select::-webkit-validation-bubble-message,
+.like-form select::-webkit-validation-bubble-icon,
+.like-form select::-webkit-validation-bubble-arrow {
+    display: none !important;
+}
+
+.like-form input:invalid,
+.like-form select:invalid {
+    box-shadow: none !important;
+    border-color: #e2e8f0 !important;
+    outline: none !important;
+}
+
+.like-form input:invalid:focus,
+.like-form select:invalid:focus {
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+    border-color: #0ea5e9 !important;
+    outline: none !important;
+}
+
+.like-form input:invalid:not(:placeholder-shown),
+.like-form select:invalid:not(:placeholder-shown) {
+    border-color: #e2e8f0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.like-form .form-group.has-error input,
+.like-form .form-group.has-error select {
+    border-color: #e2e8f0 !important;
+    box-shadow: none !important;
+}
+
+.like-form .form-error-message {
+    display: none !important;
+}
+
+/* Global hide validation indicators on chapter page */
+.story-card *::-webkit-validation-bubble-message,
+.story-card *::-webkit-validation-bubble-icon,
+.story-card *::-webkit-validation-bubble-arrow,
+.chapter-actions *::-webkit-validation-bubble-message,
+.chapter-actions *::-webkit-validation-bubble-icon,
+.chapter-actions *::-webkit-validation-bubble-arrow {
+    display: none !important;
+}
+
+.story-card *:invalid,
+.chapter-actions *:invalid {
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.story-card *:invalid:focus,
+.chapter-actions *:invalid:focus {
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+    outline: none !important;
+}

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Προφίλ - {{ user.username }} - Anime Stories{% endblock %}
+{% block content %}
+<div class="profile-container">
+  <div class="hero">
+    <div class="hero-content">
+      <h1>Προφίλ</h1>
+      <p>Οι ιστορίες και η δραστηριότητα του χρήστη.</p>
+    </div>
+  </div>
+
+  <div class="profile-cover">
+    <div class="profile-avatar-tiktok">
+      {% if user.profile_picture %}
+      <img src="{{ url_for('static', filename=user.profile_picture) }}" alt="{{ user.username }}">
+      {% else %}
+      <span class="avatar-text">{{ user.username[0]|upper }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="profile-info-section">
+    <div class="profile-details">
+      <h1 class="profile-username">{{ user.username }}</h1>
+      {% if user.bio %}<p class="profile-bio">{{ user.bio }}</p>{% endif %}
+      <div class="profile-level">
+        <span class="level-badge">Επίπεδο {{ user.level }}</span>
+        <div class="xp-bar">
+          <div class="xp-fill" data-xp="{{ user.xp }}"></div>
+          <span class="xp-text">{{ user.xp }} XP</span>
+        </div>
+      </div>
+    </div>
+    <div class="profile-actions">
+      {% if current_user.is_authenticated and current_user.id == user.id %}
+      <a href="{{ url_for('users.edit_profile') }}" class="edit-btn" aria-label="Επεξεργασία προφίλ">
+        <i class="fas fa-edit"></i> Επεξεργασία προφίλ
+      </a>
+      {% else %}
+      {% if current_user.is_following(user) %}
+      <button type="button" class="follow-btn unfollow follow-form" data-username="{{ user.username }}" data-action="unfollow" aria-label="Αποακολούθηση {{ user.username }}">
+        <i class="fas fa-user-check"></i> Ακολουθείτε
+      </button>
+      {% else %}
+      <button type="button" class="follow-btn follow follow-form" data-username="{{ user.username }}" data-action="follow" aria-label="Ακολούθηση {{ user.username }}">
+        <i class="fas fa-user-plus"></i> Ακολούθησε
+      </button>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="profile-stats">
+    <div class="stat">
+      <span class="stat-number">{{ user.stories|length }}</span>
+      <span class="stat-label">ΙΣΤΟΡΙΕΣ</span>
+    </div>
+    {% set fav_count = (favorite_stories|length) if favorite_stories is defined else (user.favorite_stories.count() if user.favorite_stories is defined else 0) %}
+    {% set uni_count = (all_universes|length) if all_universes is defined else ((user.universes|length) + (user.universe_memberships|length if user.universe_memberships is defined else 0)) %}
+    <div class="stat">
+      <span class="stat-number">{{ fav_count }}</span>
+      <span class="stat-label">ΑΓΑΠΗΜΕΝΑ</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">{{ uni_count }}</span>
+      <span class="stat-label">ΣΥΜΠΑΝΤΑ</span>
+    </div>
+    <div class="stat">
+      {% if current_user.is_authenticated and current_user.id == user.id %}
+      <a class="stat-link" href="{{ url_for('social.followers') }}">
+        <span class="stat-number">{{ user.followers.count() }}</span>
+        <span class="stat-label">ΑΚΟΛΟΥΘΟΙ</span>
+      </a>
+      {% else %}
+      <span class="stat-number">{{ user.followers.count() }}</span>
+      <span class="stat-label">ΑΚΟΛΟΥΘΟΙ</span>
+      {% endif %}
+    </div>
+    <div class="stat">
+      {% if current_user.is_authenticated and current_user.id == user.id %}
+      <a class="stat-link" href="{{ url_for('social.following') }}">
+        <span class="stat-number">{{ user.followed.count() }}</span>
+        <span class="stat-label">ΑΚΟΛΟΥΘΕΙ</span>
+      </a>
+      {% else %}
+      <span class="stat-number">{{ user.followed.count() }}</span>
+      <span class="stat-label">ΑΚΟΛΟΥΘΕΙ</span>
+      {% endif %}
+    </div>
+    <div class="stat">
+      <span class="stat-number">{{ '%.1f'|format(user.total_hours) }}</span>
+      <span class="stat-label">ΩΡΕΣ</span>
+    </div>
+  </div>
+
+  <div class="profile-tabs">
+    <button class="tab-btn active" data-tab="stories">Ιστορίες</button>
+    <button class="tab-btn" data-tab="favorites">Αγαπημένα</button>
+    <button class="tab-btn" data-tab="universes">Σύμπαντα</button>
+  </div>
+
+  <div class="tab-content">
+    <div id="stories-tab" class="tab-pane active">
+      <div class="content-grid">
+        {% for story in user.stories %}
+        <div class="content-item">
+          <a href="{{ url_for('stories.story_detail', story_id=story.id) }}">
+            <div class="content-thumbnail"><span class="content-icon"><i class="fas fa-book"></i></span></div>
+            <div class="content-info">
+              <h4>
+                <span class="story-title-text">{{ story.title }}</span>
+                {% if story.is_collaborative %}
+                <span class="badge badge-collaborative">Συνεργατική</span>
+                {% endif %}
+              </h4>
+              <p>{{ story.summary or story.content[:80] }}</p>
+            </div>
+          </a>
+        </div>
+        {% else %}
+        <div class="no-content">
+          <div class="no-content-icon"><i class="fas fa-inbox"></i></div>
+          <h4>Δεν υπάρχουν ιστορίες</h4>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div id="favorites-tab" class="tab-pane">
+      <div class="content-grid">
+        {% set favs = favorite_stories if favorite_stories is defined else (user.favorite_stories.all() if user.favorite_stories is defined else []) %}
+        {% for story in favs %}
+        <div class="content-item">
+          <a href="{{ url_for('stories.story_detail', story_id=story.id) }}">
+            <div class="content-thumbnail"><span class="content-icon"><i class="fas fa-heart"></i></span></div>
+            <div class="content-info">
+              <h4>
+                <span class="story-title-text">{{ story.title }}</span>
+                {% if story.is_collaborative %}
+                <span class="badge badge-collaborative">Συνεργατική</span>
+                {% endif %}
+              </h4>
+              <p>{{ story.summary or story.content[:80] }}</p>
+            </div>
+          </a>
+        </div>
+        {% else %}
+        <div class="no-content">
+          <div class="no-content-icon"><i class="far fa-heart"></i></div>
+          <h4>Δεν υπάρχουν αγαπημένες ιστορίες</h4>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div id="universes-tab" class="tab-pane">
+      <div class="content-grid">
+        {% set universes = all_universes if all_universes is defined else [] %}
+        {% for item in universes %}
+        {% set u = item.universe %}
+        <div class="content-item">
+          <a href="{{ url_for('universes.universe_detail', universe_id=u.id) }}">
+            <div class="content-thumbnail"><span class="content-icon"><i class="fas fa-globe"></i></span></div>
+            <div class="content-info"><h4>{{ u.name }}</h4><p>{{ (u.description or '')[:80] }}</p><small>{{ item.role }}</small></div>
+          </a>
+        </div>
+        {% else %}
+        <div class="no-content">
+          <div class="no-content-icon"><i class="fas fa-globe"></i></div>
+          <h4>Δεν υπάρχουν σύμπαντα</h4>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const xpFill = document.querySelector('.xp-fill');
+    if (xpFill) {
+      const xp = parseInt(xpFill.getAttribute('data-xp')) || 0;
+      xpFill.style.width = Math.min((xp % 100), 100) + '%';
+    }
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+    tabBtns.forEach(btn => btn.addEventListener('click', function() {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      tabPanes.forEach(p => p.classList.remove('active'));
+      this.classList.add('active');
+      document.getElementById(this.getAttribute('data-tab') + '-tab').classList.add('active');
+    }));
+  });
+</script>
+{% endblock %}

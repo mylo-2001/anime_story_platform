@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block title %}Εξερεύνηση - Anime Stories{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/explore.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="explore-page">
+    <!-- Hero Section -->
+    <section class="explore-hero">
+        <div class="explore-hero-bg"></div>
+        <div class="explore-hero-content">
+            <div class="explore-hero-badge">
+                <i class="fas fa-compass"></i> Ανακάλυψη
+            </div>
+            <h1 class="explore-hero-title">Εξερευνήστε το <span>Anime Stories</span></h1>
+            <p class="explore-hero-subtitle">Ανακαλύψτε τις πιο δημοφιλείς ιστορίες, τα σύμπαντα και τους δημιουργούς της κοινότητας</p>
+            <a href="{{ url_for('search.search') }}" class="explore-search-pill">
+                <i class="fas fa-search"></i>
+                <span>Αναζητήστε ιστορίες, σύμπαντα, δημιουργούς...</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Quick Nav -->
+    <nav class="explore-nav" aria-label="Επιλογή ενότητας">
+        <a href="#trending" class="explore-nav-item active">
+            <i class="fas fa-fire"></i> Trending
+        </a>
+        <a href="#universes" class="explore-nav-item">
+            <i class="fas fa-globe"></i> Σύμπαντα
+        </a>
+        <a href="#top-rated" class="explore-nav-item">
+            <i class="fas fa-trophy"></i> Κορυφαίες
+        </a>
+    </nav>
+
+    <div class="explore-container">
+        <!-- Trending Stories Section -->
+        <section id="trending" class="explore-section explore-trending">
+            <header class="explore-section-header">
+                <span class="explore-section-icon"><i class="fas fa-fire"></i></span>
+                <h2>Trending Ιστορίες</h2>
+                <p>Οι πιο δημοφιλείς ιστορίες αυτή τη στιγμή</p>
+            </header>
+
+            {% if trending_stories %}
+            <div class="explore-cards explore-cards--3">
+                {% for story in trending_stories %}
+                <article class="explore-card explore-card--story {% if loop.first %}explore-card--featured{% endif %}">
+                    <a href="{{ url_for('stories.story_detail', story_id=story.id) }}" class="explore-card-link">
+                        <div class="explore-card-media">
+                            {% if story.cover_image and story.cover_image != 'default_story.jpg' %}
+                            <img src="{{ url_for('static', filename='images/' + story.cover_image) }}" alt="{{ story.title }}" loading="lazy">
+                            {% else %}
+                            <div class="explore-card-placeholder">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            {% endif %}
+                            {% if loop.first %}
+                            <span class="explore-card-badge explore-card-badge--hot">#1 Trending</span>
+                            {% endif %}
+                            {% if story.is_collaborative %}
+                            <span class="explore-card-badge explore-card-badge--collab">Συνεργατική</span>
+                            {% endif %}
+                        </div>
+                        <div class="explore-card-body">
+                            <h3 class="explore-card-title">{{ story.title }}</h3>
+                            {% if story.content %}
+                            <p class="explore-card-preview">{{ story.content[:120] }}{% if story.content|length > 120 %}...{% endif %}</p>
+                            {% endif %}
+                            <div class="explore-card-meta">
+                                <span><i class="fas fa-user"></i> {{ story.author.username }}</span>
+                                <span><i class="fas fa-eye"></i> {{ story.total_views }}</span>
+                                <span><i class="fas fa-star"></i> {{ "%.1f"|format(story.rating) }}</span>
+                                <span><i class="fas fa-heart"></i> {{ story.likes }}</span>
+                            </div>
+                        </div>
+                    </a>
+                    <div class="explore-card-actions">
+                        <a href="{{ url_for('stories.story_detail', story_id=story.id) }}" class="btn btn-primary btn-sm">Διαβάστε</a>
+                        {% if current_user.is_authenticated and (story.author.id == current_user.id or story.is_collaborative) %}
+                        <a href="{{ url_for('stories.append_story', story_id=story.id) }}" class="btn btn-outline btn-sm"><i class="fas fa-plus"></i> Συνέχεια</a>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="explore-empty">
+                <i class="fas fa-book-open"></i>
+                <h3>Δεν υπάρχουν ιστορίες ακόμα</h3>
+                <p>Γίνε ο πρώτος που θα μοιραστεί μια ιστορία!</p>
+                <a href="{{ url_for('stories.new_story') if current_user.is_authenticated else url_for('auth.login') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Δημιούργησε ιστορία
+                </a>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Universes Section -->
+        <section id="universes" class="explore-section explore-universes">
+            <header class="explore-section-header">
+                <span class="explore-section-icon explore-section-icon--info"><i class="fas fa-globe"></i></span>
+                <h2>Δημοφιλή Σύμπαντα</h2>
+                <p>Εξερευνήστε κόσμους full anime</p>
+            </header>
+
+            {% if top_universes %}
+            <div class="explore-cards explore-cards--3">
+                {% for universe in top_universes %}
+                <article class="explore-card explore-card--universe">
+                    <a href="{{ url_for('universes.universe_detail', universe_id=universe.id) }}" class="explore-card-link">
+                        <div class="explore-card-media">
+                            {% if universe.cover_image %}
+                            <img src="{{ url_for('static', filename='images/' + universe.cover_image) }}" alt="{{ universe.name }}" loading="lazy">
+                            {% else %}
+                            <div class="explore-card-placeholder explore-card-placeholder--globe">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="explore-card-body">
+                            <h3 class="explore-card-title">{{ universe.name }}</h3>
+                            <p class="explore-card-preview">{{ universe.description[:120] }}{% if universe.description|length > 120 %}...{% endif %}</p>
+                            <div class="explore-card-meta">
+                                <span><i class="fas fa-user"></i> {{ universe.creator.username }}</span>
+                                <span><i class="fas fa-users"></i> {{ universe.members|length }} μέλη</span>
+                            </div>
+                        </div>
+                    </a>
+                    <div class="explore-card-actions">
+                        <a href="{{ url_for('universes.universe_detail', universe_id=universe.id) }}" class="btn btn-primary btn-sm">Εξερεύνηση</a>
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('universes.join_universe', universe_id=universe.id) }}" class="btn btn-outline btn-sm"><i class="fas fa-plus"></i> Γίνε μέλος</a>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="explore-empty">
+                <i class="fas fa-globe"></i>
+                <h3>Δεν υπάρχουν σύμπαντα</h3>
+                <p>Δημιούργησε το πρώτο σύμπαν!</p>
+                <a href="{{ url_for('universes.create_universe') if current_user.is_authenticated else url_for('auth.login') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Δημιούργησε σύμπαν
+                </a>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Top Rated Section -->
+        <section id="top-rated" class="explore-section explore-top-rated">
+            <header class="explore-section-header">
+                <span class="explore-section-icon explore-section-icon--gold"><i class="fas fa-trophy"></i></span>
+                <h2>Κορυφαίες Ιστορίες</h2>
+                <p>Οι καλύτερα αξιολογημένες ιστορίες</p>
+            </header>
+
+            {% if top_rated_stories %}
+            <div class="explore-cards explore-cards--2">
+                {% for story in top_rated_stories %}
+                <article class="explore-card explore-card--story explore-card--horizontal">
+                    <a href="{{ url_for('stories.story_detail', story_id=story.id) }}" class="explore-card-link">
+                        <div class="explore-card-media explore-card-media--compact">
+                            {% if story.cover_image and story.cover_image != 'default_story.jpg' %}
+                            <img src="{{ url_for('static', filename='images/' + story.cover_image) }}" alt="{{ story.title }}" loading="lazy">
+                            {% else %}
+                            <div class="explore-card-placeholder explore-card-placeholder--compact">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            {% endif %}
+                            <span class="explore-card-rating"><i class="fas fa-star"></i> {{ "%.1f"|format(story.rating) }}</span>
+                        </div>
+                        <div class="explore-card-body">
+                            <h3 class="explore-card-title">{{ story.title }}</h3>
+                            {% if story.content %}
+                            <p class="explore-card-preview">{{ story.content[:180] }}{% if story.content|length > 180 %}...{% endif %}</p>
+                            {% endif %}
+                            <div class="explore-card-meta">
+                                <span><i class="fas fa-user"></i> {{ story.author.username }}</span>
+                                <span><i class="fas fa-eye"></i> {{ story.total_views }}</span>
+                                <span><i class="fas fa-heart"></i> {{ story.likes }}</span>
+                            </div>
+                        </div>
+                    </a>
+                    <div class="explore-card-actions">
+                        <a href="{{ url_for('stories.story_detail', story_id=story.id) }}" class="btn btn-primary btn-sm">Διαβάστε</a>
+                        {% set is_collab = current_user in story.collaborators.all() if story.is_collaborative and current_user.is_authenticated else False %}
+                        {% if current_user.is_authenticated and (story.author.id == current_user.id or (story.is_collaborative and (is_collab or story.collaborators.count() == 0))) %}
+                        <a href="{{ url_for('stories.append_story', story_id=story.id) }}" class="btn btn-outline btn-sm"><i class="fas fa-plus"></i> Συνέχεια</a>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="explore-empty">
+                <i class="fas fa-trophy"></i>
+                <h3>Δεν υπάρχουν αξιολογημένες ιστορίες</h3>
+                <p>Άφησε αξιολόγηση σε ιστορίες που σου άρεσαν!</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- CTA Section -->
+        <section class="explore-cta">
+            <div class="explore-cta-inner">
+                <h3>Έτοιμος να δημιουργήσεις;</h3>
+                <p>Γράψε τη δική σου ιστορία ή δημιούργησε ένα νέο σύμπαν</p>
+                <div class="explore-cta-buttons">
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('stories.new_story') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-pen-fancy"></i> Νέα Ιστορία
+                    </a>
+                    <a href="{{ url_for('universes.create_universe') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-globe"></i> Νέο Σύμπαν
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-sign-in-alt"></i> Συνδεθείτε για Δημιουργία
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.explore-nav-item').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+        document.querySelectorAll('.explore-nav-item').forEach(function(l) { l.classList.remove('active'); });
+        this.classList.add('active');
+    });
+});
+</script>
+{% endblock %}

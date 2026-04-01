@@ -1,0 +1,175 @@
+/* ============================================
+   Form Validation Feedback
+   ============================================ */
+
+.form-group {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.form-group.has-error input,
+.form-group.has-error textarea,
+.form-group.has-error select {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.form-group.has-success input,
+.form-group.has-success textarea,
+.form-group.has-success select {
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+.form-error-message {
+    display: none;
+    color: #ef4444;
+    font-size: 0.875em;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    animation: slideDown 0.3s ease-out;
+}
+
+.form-group.has-error .form-error-message {
+    display: flex;
+}
+
+.form-success-message {
+    display: none;
+    color: #10b981;
+    font-size: 0.875em;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    animation: slideDown 0.3s ease-out;
+}
+
+.form-group.has-success .form-success-message {
+    display: flex;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-error-icon,
+.form-success-icon {
+    font-size: 1em;
+}
+
+/* Real-time validation */
+input:invalid:not(:placeholder-shown),
+textarea:invalid:not(:placeholder-shown),
+select:invalid:not(:placeholder-shown) {
+    border-color: #ef4444;
+}
+
+/* Override for story forms - no validation indicators */
+.story-form input:invalid:not(:placeholder-shown),
+.story-form textarea:invalid:not(:placeholder-shown),
+.story-form select:invalid:not(:placeholder-shown),
+.universe-form input:invalid:not(:placeholder-shown),
+.universe-form textarea:invalid:not(:placeholder-shown),
+.universe-form select:invalid:not(:placeholder-shown),
+.profile-form input:invalid:not(:placeholder-shown),
+.profile-form textarea:invalid:not(:placeholder-shown),
+.profile-form select:invalid:not(:placeholder-shown),
+.comment-form input:invalid:not(:placeholder-shown),
+.comment-form textarea:invalid:not(:placeholder-shown),
+.comment-form select:invalid:not(:placeholder-shown),
+.rating-form input:invalid:not(:placeholder-shown),
+.rating-form select:invalid:not(:placeholder-shown),
+.poll-form input:invalid:not(:placeholder-shown),
+.poll-form select:invalid:not(:placeholder-shown),
+.like-form input:invalid:not(:placeholder-shown),
+.continue-story-form input:invalid:not(:placeholder-shown),
+.search-form input:invalid:not(:placeholder-shown),
+.search-form select:invalid:not(:placeholder-shown),
+.search-form textarea:invalid:not(:placeholder-shown),
+.add-member-form input:invalid:not(:placeholder-shown),
+.add-member-form select:invalid:not(:placeholder-shown),
+.add-member-form textarea:invalid:not(:placeholder-shown) {
+    border-color: #e5e7eb !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* Global rule to hide validation indicators for ALL forms with novalidate */
+form[novalidate] input:invalid,
+form[novalidate] textarea:invalid,
+form[novalidate] select:invalid {
+    box-shadow: none !important;
+    border-color: #e5e7eb !important;
+    outline: none !important;
+}
+
+form[novalidate] input:invalid:focus,
+form[novalidate] textarea:invalid:focus,
+form[novalidate] select:invalid:focus {
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+    border-color: #0ea5e9 !important;
+    outline: none !important;
+}
+
+form[novalidate] input:invalid:not(:placeholder-shown),
+form[novalidate] textarea:invalid:not(:placeholder-shown),
+form[novalidate] select:invalid:not(:placeholder-shown) {
+    border-color: #e5e7eb !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+form[novalidate] *::-webkit-validation-bubble-message,
+form[novalidate] *::-webkit-validation-bubble-icon,
+form[novalidate] *::-webkit-validation-bubble-arrow {
+    display: none !important;
+}
+
+input:valid:not(:placeholder-shown):not([type="email"]),
+textarea:valid:not(:placeholder-shown),
+select:valid:not(:placeholder-shown) {
+    border-color: #10b981;
+}
+
+/* Required field indicator */
+.required-field::after {
+    content: ' *';
+    color: #ef4444;
+    font-weight: bold;
+}
+
+/* Field hint */
+.field-hint {
+    font-size: 0.85em;
+    color: var(--color-text-muted);
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Character counter */
+.char-counter {
+    font-size: 0.8em;
+    color: var(--color-text-muted);
+    text-align: right;
+    margin-top: 4px;
+}
+
+.char-counter.warning {
+    color: #f59e0b;
+}
+
+.char-counter.error {
+    color: #ef4444;
+}

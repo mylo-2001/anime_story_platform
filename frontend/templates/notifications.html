@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Ειδοποιήσεις - Anime Stories{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="notifications-container">
+    <div class="hero">
+        <div class="hero-content">
+            <h1>🔔 Ειδοποιήσεις</h1>
+            <p>Οι τελευταίες ενημερώσεις και δραστηριότητες</p>
+        </div>
+    </div>
+
+    <div class="notifications-content">
+        {% if notifications %}
+        <div class="notifications-list">
+            {% for notification in notifications %}
+            <div class="notification-item {% if not notification.read %}unread{% endif %}">
+                <div class="notification-icon">
+                    {% if notification.type == 'like' %}❤️
+                    {% elif notification.type == 'comment' %}💬
+                    {% elif notification.type == 'follow' %}👥
+                    {% elif notification.type == 'new_story' %}📖
+                    {% elif notification.type == 'new_chapter' %}📝
+                    {% elif notification.type == 'collaboration_invite' %}🤝
+                    {% elif notification.type == 'contest' %}🏆
+                    {% elif notification.type == 'universe_join_request' %}🌌
+                    {% elif notification.type == 'universe_join_response' %}✅
+                    {% elif notification.type == 'event' %}🎉
+                    {% else %}🔔{% endif %}
+                </div>
+
+                <div class="notification-content">
+                    <p>{{ notification.message }}</p>
+                    <div class="notification-meta">
+                        {% if notification.type == 'universe_join_request' %}
+                        <span class="notification-badge">Αίτημα Συμμετοχής</span>
+                        {% endif %}
+                        <span class="notification-date">{{ notification.created_at.strftime('%d/%m/%Y %H:%M') }}</span>
+                        {% if not notification.read %}
+                        <button class="mark-read-btn" data-notification-id="{{ notification.id }}" aria-label="Σημείωση ειδοποίησης ως αναγνωσμένη">
+                            <i class="fas fa-check"></i> Σημείωση ως αναγνωσμένη
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if notification.resolved_universe_id and notification.type == 'universe_join_request' %}
+                <div class="notification-actions">
+                    <a href="{{ url_for('universes.universe_detail', universe_id=notification.resolved_universe_id) }}" class="view-btn">Προβολή Σύμπαντος</a>
+                    {% if not notification.read %}
+                    <button class="join-approve-btn" data-notification-id="{{ notification.id }}">Έγκριση</button>
+                    <button class="join-reject-btn" data-notification-id="{{ notification.id }}">Απόρριψη</button>
+                    {% endif %}
+                </div>
+                {% elif notification.resolved_universe_id and notification.type == 'universe_join_response' %}
+                <div class="notification-actions">
+                    <a href="{{ url_for('universes.universe_detail', universe_id=notification.resolved_universe_id) }}" class="view-btn">Προβολή Σύμπαντος</a>
+                </div>
+                {% elif notification.related_story_id %}
+                <div class="notification-actions">
+                    <a href="{{ url_for('stories.story_detail', story_id=notification.related_story_id) }}" class="view-btn">Προβολή</a>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="notifications-actions">
+            <button id="mark-all-read-btn" class="mark-all-btn" aria-label="Σημείωση όλων των ειδοποιήσεων ως αναγνωσμένων">
+                <i class="fas fa-check-double"></i> Σημείωση όλων ως αναγνωσμένων
+            </button>
+        </div>
+        {% else %}
+        <div class="no-notifications">
+            <div class="no-notifications-icon">🔔</div>
+            <h3>Δεν έχετε ειδοποιήσεις</h3>
+            <p>Όταν συμβεί κάτι ενδιαφέρον, θα σας ενημερώσουμε!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mark individual notification as read
+    document.querySelectorAll('.mark-read-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const notificationId = this.dataset.notificationId;
+            const notificationItem = this.closest('.notification-item');
+
+            fetch('/mark_notification_read/' + notificationId, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    notificationItem.classList.remove('unread');
+                    this.remove();
+                } else {
+                    alert('Σφάλμα κατά την ενημέρωση');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Σφάλμα κατά την αποστολή');
+            });
+        });
+    });
+
+    // Mark all notifications as read
+    const markAllBtn = document.getElementById('mark-all-read-btn');
+    if (markAllBtn) {
+        markAllBtn.addEventListener('click', function() {
+            if (confirm('Θέλετε να σημειώσετε όλες τις ειδοποιήσεις ως αναγνωσμένες;')) {
+                fetch('/mark_all_notifications_read', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    credentials: 'same-origin'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.querySelectorAll('.notification-item.unread').forEach(item => {
+                            item.classList.remove('unread');
+                            const btn = item.querySelector('.mark-read-btn');
+                            if (btn) btn.remove();
+                        });
+                        this.style.display = 'none';
+                    } else {
+                        alert('Σφάλμα κατά την ενημέρωση');
+                    }
+                })
+                .catch(() => alert('Σφάλμα κατά την αποστολή'));
+            }
+        });
+    }
+
+    // Approve/reject universe join requests
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    document.querySelectorAll('.join-approve-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const notificationId = this.dataset.notificationId;
+            fetch('/approve_universe_join_request/' + notificationId, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const item = this.closest('.notification-item');
+                    item.classList.remove('unread');
+                    const rejectBtn = item.querySelector('.join-reject-btn');
+                    if (rejectBtn) rejectBtn.remove();
+                    this.remove();
+                } else {
+                    alert(data.error || 'Σφάλμα κατά την έγκριση');
+                }
+            })
+            .catch(() => alert('Σφάλμα κατά την αποστολή'));
+        });
+    });
+
+    document.querySelectorAll('.join-reject-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const notificationId = this.dataset.notificationId;
+            fetch('/reject_universe_join_request/' + notificationId, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const item = this.closest('.notification-item');
+                    item.classList.remove('unread');
+                    const approveBtn = item.querySelector('.join-approve-btn');
+                    if (approveBtn) approveBtn.remove();
+                    this.remove();
+                } else {
+                    alert(data.error || 'Σφάλμα κατά την απόρριψη');
+                }
+            })
+            .catch(() => alert('Σφάλμα κατά την αποστολή'));
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,300 @@
+/* auth.css - Unified CSS for Login and Register pages */
+
+/* Common Container Styles */
+.auth-page-container {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: transparent; /* Let the global dynamic background show through */
+    position: relative;
+    /* Removed the local floating particles since we have the global mesh gradient now */
+}
+
+/* Sliding Wrapper */
+.auth-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 450px;
+    height: 620px;
+    background: var(--color-bg-overlay);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-xl);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+    animation: slideUp 0.5s ease-out;
+}
+
+.auth-slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 200%;
+    transition: transform 0.6s cubic-bezier(0.68, -0.6, 0.32, 1.6); /* Bouncy nice effect */
+}
+
+/* State classes */
+.auth-wrapper.mode-login .auth-slider {
+    transform: translateY(0);
+}
+.auth-wrapper.mode-register .auth-slider {
+    transform: translateY(-50%);
+}
+
+.auth-panel {
+    width: 100%;
+    height: 50%;
+    padding: 40px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Animation */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Form Styles */
+.form-group {
+    margin-bottom: 25px;
+    position: relative;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: #0f172a !important; /* Much darker for better readability */
+    font-weight: 700;
+    font-size: 0.95em;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 15px 20px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: var(--color-bg-primary, #ffffff);
+    color: #0f172a !important; /* Much darker for better readability */
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #1e40af;
+    box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
+    transform: translateY(-2px);
+}
+
+.form-group input::placeholder {
+    color: #a0aec0;
+}
+
+/* Common Button Styles */
+.login-btn,
+.register-btn {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 18px;
+    background: var(--gradient-button);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    margin-top: 10px;
+    position: relative;
+    overflow: visible;
+    box-shadow: none;
+}
+
+.login-btn::before,
+.register-btn::before {
+    content: none !important;
+}
+
+.login-btn:hover::before,
+.register-btn:hover::before {
+    content: none !important;
+}
+
+.login-btn:hover,
+.register-btn:hover {
+    background: #ffffff;
+    border-color: #0284c7;
+    color: #0f172a;
+    box-shadow: 0 0 10px rgba(14, 165, 233, 0.28),
+                0 0 20px rgba(14, 165, 233, 0.18);
+    transform: none;
+}
+
+.login-btn:active,
+.register-btn:active {
+    transform: none;
+}
+
+/* Common Footer Styles */
+.login-footer,
+.register-footer {
+    text-align: center;
+    margin-top: 25px;
+    padding-top: 25px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.login-footer p,
+.register-footer p {
+    color: #718096;
+    margin: 0;
+    font-size: 0.95em;
+}
+
+.login-footer a,
+.register-footer a {
+    color: #1e40af;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+    cursor: pointer;
+}
+
+.login-footer a:hover,
+.register-footer a:hover {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+/* Dark Mode Override Cleanup */
+body.dark .auth-page-container {
+    background: transparent;
+}
+
+body.dark .auth-wrapper {
+    background: var(--color-bg-overlay);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+body.dark .form-group label {
+    color: var(--color-text-primary) !important;
+}
+
+body.dark .form-group input {
+    background: rgba(0, 0, 0, 0.3);
+    border-color: var(--color-border);
+    color: var(--color-text-primary) !important;
+}
+
+body.dark .form-group input:focus {
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+}
+
+body.dark .form-group input::placeholder {
+    color: var(--color-text-muted);
+}
+
+body.dark .login-footer,
+body.dark .register-footer {
+    border-top-color: var(--color-border);
+}
+
+body.dark .login-footer p,
+body.dark .register-footer p {
+    color: var(--color-text-muted);
+}
+
+body.dark .login-btn,
+body.dark .register-btn {
+    background: var(--gradient-button) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+body.dark .login-btn:hover,
+body.dark .register-btn:hover {
+    background: var(--gradient-button-hover) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: var(--shadow-glow) !important;
+}
+
+.form-group label i {
+    color: #1e40af;
+    font-size: 0.9em;
+}
+
+.form-help {
+    display: block;
+    margin-top: 6px;
+    color: #6b7280 !important;
+    font-size: 0.85em;
+    font-weight: 500;
+}
+
+.login-footer a,
+.register-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.login-footer a i,
+.register-footer a i {
+    font-size: 0.9em;
+}
+
+.hero h2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.hero h2 i {
+    font-size: 0.9em;
+}
+
+/* Dark mode support for additional styles */
+body.dark .form-group label i {
+    color: #60a5fa;
+}
+
+body.dark .form-help {
+    color: #9ca3af !important;
+}
+
+body.dark .login-footer a,
+body.dark .register-footer a {
+    color: #60a5fa;
+}
+
+body.dark .login-footer a:hover,
+body.dark .register-footer a:hover {
+    color: #93c5fd;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero h2 {
+        font-size: 1.5em;
+    }
+}

@@ -1,0 +1,788 @@
+{% extends "base.html" %}
+{% block title %}{{ story.title }} - Anime Stories{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/story_page.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-content">
+    <div class="story-card">
+        <div class="story-header">
+            <h1>{{ story.title }}</h1>
+            <div class="story-meta">
+                <div class="author-info">
+                    <div class="author-avatar">{{ story.author.username[0]|upper }}</div>
+                    <span class="author-name">{{ story.author.username }}</span>
+                </div>
+                <div class="story-stats">
+                    <span class="story-date">{{ story.created_at.strftime('%d/%m/%Y') if story.created_at else 'Πρόσφατα' }}</span>
+                    <span class="story-rating">⭐ {{ story.rating or 'N/A' }}</span>
+                    <div class="story-types-container">
+                        <button class="types-trigger" id="types-trigger-{{ story.id }}">
+                            <i class="fas fa-tags"></i> Types ({{ story.story_types.split(', ')|length }})
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="types-dropdown" id="types-dropdown-{{ story.id }}">
+                            {% for type in story.story_types.split(', ') %}
+                                <span class="type-badge selectable" data-type="{{ type }}">{{ type }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="story-content">
+            <p class="story-summary">{{ story.summary }}</p>
+            {% if story.universe_id and story.universe %}
+            <div class="story-universe-meta">
+                <a href="{{ url_for('universes.universe_detail', universe_id=story.universe.id) }}" class="story-universe-link">
+                    <i class="fas fa-globe-americas"></i> Ιστορία από το σύμπαν {{ story.universe.name }}
+                </a>
+            </div>
+            {% endif %}
+            {% if first_chapter %}
+            <a href="{{ url_for('stories.chapter_detail', story_id=story.id, chapter_number=first_chapter.chapter_number) }}" class="read-first-chapter-btn" aria-label="Διαβάστε το πρώτο κεφάλαιο">
+                <i class="fas fa-book-reader"></i> Διαβάστε το πρώτο κεφάλαιο
+            </a>
+            {% endif %}
+            
+            {% if story.chapters|length > 0 %}
+            <div class="chapters-list-section">
+                <h3>📚 Κεφάλαια ({{ story.chapters|length }})</h3>
+                <div class="chapters-grid">
+                    {% for chapter in story.chapters|sort(attribute='chapter_number') %}
+                    <a href="{{ url_for('stories.chapter_detail', story_id=story.id, chapter_number=chapter.chapter_number) }}" class="chapter-link">
+                        <div class="chapter-link-number">{{ chapter.chapter_number }}</div>
+                        <div class="chapter-link-title">{{ chapter.title }}</div>
+                        <div class="chapter-link-date">{{ chapter.created_at.strftime('%d/%m/%Y') if chapter.created_at else 'Πρόσφατα' }}</div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+
+        {% if story.tags %}
+        <div class="story-tags">
+            <h4>🏷️ Tags:</h4>
+            <div class="tags-list">
+                {% for tag in story.tags %}
+                <span class="tag">{{ tag.name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if story.characters %}
+<div class="story-characters mb-3 p-3 border rounded bg-secondary">
+    <h4>👥 Χαρακτήρες στην Ιστορία:</h4>
+    <div class="characters-list">
+        {% for character in story.characters.split(',') %}
+        <span class="character-tag badge bg-success text-white me-1 mb-1">{{ character.strip() }}</span>
+        {% endfor %}
+    </div>
+</div>
+        {% endif %}
+
+        {% if story.poll %}
+        <div class="poll-section">
+            <div class="poll-card">
+                <h3>📊 {{ story.poll.question }}</h3>
+                <div class="poll-options">
+                    <form method="POST" action="{{ url_for('stories.story_detail', story_id=story.id) }}" class="poll-form" novalidate>
+                        <input type="hidden" name="action" value="vote_poll">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="poll-buttons">
+                    <button type="submit" name="vote" value="option_a" class="poll-btn option-a">
+                        {{ story.poll.option_a }}
+                        <span class="vote-count">({{ story.poll.votes_a }} Ψήφοι)</span>
+                    </button>
+                    <button type="submit" name="vote" value="option_b" class="poll-btn option-b">
+                        {{ story.poll.option_b }}
+                        <span class="vote-count">({{ story.poll.votes_b }} Ψήφοι)</span>
+                    </button>
+                </div>
+            </form>
+                </div>
+                <div class="poll-total">
+                    <small>Σύνολο Ψήφων: {{ story.poll.votes_a + story.poll.votes_b }}</small>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if story.is_collaborative %}
+        <div class="collaborative-notice">
+            <div class="notice-card">
+                <i class="fas fa-users"></i>
+                <div class="notice-content">
+                    <h4>Συνεργατική Ιστορία</h4>
+                    {% if story.collaborators.count() > 0 %}
+                        <p>Αυτή η ιστορία μπορεί να συνεχιστεί από τους επιλεγμένους συνεργάτες.</p>
+                        <p><strong>Συνεργάτες:</strong> 
+                        {% for collaborator in story.collaborators.all() %}
+                            {{ collaborator.username }}{% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                        </p>
+                    {% else %}
+                        <p>Αυτή η ιστορία μπορεί να συνεχιστεί από οποιοδήποτε χρήστη!</p>
+                    {% endif %}
+                    {% if current_user.is_authenticated %}
+                        {% set is_collaborator = current_user in story.collaborators.all() %}
+                        {% if story.author.id == current_user.id or is_collaborator or story.collaborators.count() == 0 %}
+                            <button type="button" id="generate-branches" class="continue-btn" aria-label="Δημιουργία διακλαδώσεων">
+                                <i class="fas fa-code-branch"></i> Δημιουργία Διακλαδώσεων
+                            </button>
+                        {% else %}
+                            <p class="text-muted">Δεν είστε συνεργάτης αυτής της ιστορίας.</p>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="continue-btn" aria-label="Σύνδεση για συνέχεια">
+                            <i class="fas fa-sign-in-alt"></i> Συνδεθείτε για Συνέχεια
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+            <div id="branching-section" class="branching-section is-hidden">
+            <div class="branching-card">
+                <h3>🔀 Επιλέξτε Διακλάδωση</h3>
+                <form id="branch-form" method="POST" action="{{ url_for('stories.choose_branch', story_id=story.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div id="branch-options" class="branch-options">
+                        <!-- Options will be loaded here -->
+                    </div>
+                    <div class="branch-actions">
+                        <button type="submit" class="submit-branch-btn">Επιλογή Διακλάδωσης</button>
+                        <button type="button" id="cancel-branch" class="cancel-branch-btn">Ακύρωση</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+            {% if current_user.is_authenticated and current_user.id == story.author.id %}
+            <a href="{{ url_for('stories.append_story', story_id=story.id) }}" class="action-btn primary" aria-label="Συνέχισε την ιστορία">
+                <i class="fas fa-plus"></i> Συνέχισε την Ιστορία
+            </a>
+            <form method="POST" action="{{ url_for('stories.continue_story', story_id=story.id) }}" class="inline continue-story-form" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="action-btn primary" >🤖– Συνέχεια με AI</button>
+            </form>
+            {% endif %}
+            {% if current_user.is_authenticated %}
+            <div class="like-section">
+                <form method="POST" action="{{ url_for('stories.story_detail', story_id=story.id) }}" class="like-form inline" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="like">
+                    <button type="submit" class="like-btn{% if current_user.has_liked(story) %} liked{% endif %}" aria-label="Like αυτή την ιστορία">
+                        <i class="fas fa-heart"></i> {% if current_user.has_liked(story) %}Αρέσει{% else %}Like{% endif %} ({{ story.likes }})
+                    </button>
+                </form>
+            </div>
+            <div class="favorite-section">
+                {% if current_user.has_favorited(story) %}
+                <button type="button" class="favorite-btn favorited" data-story-id="{{ story.id }}" data-action="unfavorite" aria-label="Αφαίρεση από αγαπημένα">
+                    <i class="fas fa-heart"></i> Αγαπημένη
+                </button>
+                {% else %}
+                <button type="button" class="favorite-btn" data-story-id="{{ story.id }}" data-action="favorite" aria-label="Προσθήκη στα αγαπημένα">
+                    <i class="far fa-heart"></i> Προσθήκη στα Αγαπημένα
+                </button>
+                {% endif %}
+            </div>
+            <div class="rating-section">
+                <form method="POST" action="{{ url_for('stories.story_detail', story_id=story.id) }}" class="rating-form inline" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="rate">
+                    <label>Βαθμολογία:</label>
+                    <select id="story_rating_select" name="rating" class="rating-select" aria-label="Rate this story">
+                        <option value="">Επιλέξτε βαθμό</option>
+                        <option value="1">1 ⭐</option>
+                        <option value="2">2 ⭐⭐</option>
+                        <option value="3">3 ⭐⭐⭐</option>
+                        <option value="4">4 ⭐⭐⭐⭐</option>
+                        <option value="5">5 ⭐⭐⭐⭐⭐</option>
+                        <option value="6">6 ⭐⭐⭐⭐⭐⭐</option>
+                        <option value="7">7 ⭐⭐⭐⭐⭐⭐⭐</option>
+                        <option value="8">8 ⭐⭐⭐⭐⭐⭐⭐⭐</option>
+                        <option value="9">9 ⭐⭐⭐⭐⭐⭐⭐⭐⭐</option>
+                        <option value="10">10 ⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐</option>
+                    </select>
+                    <button type="submit" class="rate-btn">Βαθμολόγηση</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        <div class="bottom-right-btn stacked">
+            <a href="{{ url_for('main.index') }}" class="action-btn btn-secondary" aria-label="Επιστροφή στην αρχική">
+                <i class="fas fa-home"></i> Αρχική
+            </a>
+            <a href="{{ url_for('stories.story_stats', story_id=story.id) }}" class="action-btn btn-secondary" aria-label="Στατιστικά ιστορίας">
+                <i class="fas fa-chart-bar"></i> Στατιστικά
+            </a>
+        </div>
+    </div>
+
+    <div class="comments-section">
+        <div class="comments-card">
+            <div class="comments-header">
+                <h3>💬¬ Σχόλια</h3>
+            </div>
+
+            <div class="comments-list">
+                {% for comment in story.comments %}
+                <div class="chat-message {% if current_user.is_authenticated and current_user.id == comment.author.id %}own{% endif %}">
+                    <div class="message-avatar">
+                        <div class="comment-avatar">{{ comment.author.username[0]|upper }}</div>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <span class="message-author">{{ comment.author.username }}</span>
+                            <span class="message-time">{{ comment.created_at.strftime('%H:%M') if comment.created_at else 'Πρόσφατα' }}</span>
+                        </div>
+                        <div class="message-bubble">
+                            <div class="message-text">{{ comment.text }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="no-comments">
+                    <div class="no-comments-icon">💭­</div>
+                    <h4>Ωχ, κανείς δεν έχει σχολιάσει ακόμα!</h4>
+                    <p>Θέλεις να είσαι ο πρώτος που θα πει τη γνώμη σου; 😊</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if current_user.is_authenticated %}
+            <div class="comment-form-section">
+                <form method="POST" action="{{ url_for('stories.story_detail', story_id=story.id) }}" class="comment-form" novalidate data-story-id="{{ story.id }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="comment">
+                    <input type="hidden" name="story_id" value="{{ story.id }}">
+                    <div class="form-group">
+                        <label for="comment">Προσθήκη Σχολίου</label>
+                        <textarea id="comment" name="comment" rows="4"
+                                  placeholder="Γράψτε το σχόλιο σας εδώ..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn btn-primary" aria-label="Δημοσίευση σχολίου">
+                            <i class="fas fa-paper-plane"></i> Δημοσίευση Σχολίου
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% else %}
+            <div class="login-to-comment">
+                <p>Πρέπει να <a href="{{ url_for('auth.login') }}">συνδεθείτε</a> για να σχολιάσετε.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle favorite button clicks
+    const favoriteBtns = document.querySelectorAll('.favorite-btn');
+    const generateBranchesBtn = document.getElementById('generate-branches');
+    const branchingSection = document.getElementById('branching-section');
+    const branchForm = document.getElementById('branch-form');
+    const branchOptions = document.getElementById('branch-options');
+    const cancelBranchBtn = document.getElementById('cancel-branch');
+    const storyId = Number("{{ story.id }}");
+
+    favoriteBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const storyId = this.getAttribute('data-story-id');
+            const action = this.getAttribute('data-action');
+            const url = action === 'favorite' ? `/favorite_story/${storyId}` : `/unfavorite_story/${storyId}`;
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update button state
+                    if (action === 'favorite') {
+                        this.classList.add('favorited');
+                        this.innerHTML = '❤️ Αγαπημένη';
+                        this.setAttribute('data-action', 'unfavorite');
+                    } else {
+                        this.classList.remove('favorited');
+                        this.innerHTML = '🤍 Προσθήκη στα Αγαπημένα';
+                        this.setAttribute('data-action', 'favorite');
+                    }
+
+                    // Show success message
+                    showMessage(data.message, 'success');
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('Σφάλμα σύνδεσης', 'error');
+            });
+        });
+    });
+
+    // Helper function to show messages
+    function showMessage(message, type) {
+        // Remove existing messages
+        const existingMessages = document.querySelectorAll('.message-toast');
+        existingMessages.forEach(msg => msg.remove());
+
+        // Create new message
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message-toast ${type}`;
+        messageDiv.textContent = message;
+        messageDiv.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            z-index: 10000;
+            animation: slideIn 0.3s ease-out;
+        `;
+
+        if (type === 'success') {
+            messageDiv.style.backgroundColor = '#4CAF50';
+        } else {
+            messageDiv.style.backgroundColor = '#f44336';
+        }
+
+        document.body.appendChild(messageDiv);
+
+        // Remove message after 3 seconds
+        setTimeout(() => {
+            messageDiv.style.animation = 'slideOut 0.3s ease-out';
+            setTimeout(() => messageDiv.remove(), 300);
+        }, 3000);
+    }
+
+    function renderBranchOptions(options) {
+        if (!branchOptions) {
+            return;
+        }
+
+        branchOptions.innerHTML = '';
+
+        options.forEach((option, index) => {
+            const optionLabel = document.createElement('label');
+            optionLabel.className = 'branch-option';
+            optionLabel.style.cssText = `
+                display: block;
+                margin-bottom: 12px;
+                padding: 14px 16px;
+                border: 1px solid rgba(14, 165, 233, 0.25);
+                border-radius: 12px;
+                background: rgba(255, 255, 255, 0.72);
+                cursor: pointer;
+            `;
+
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'selected_option';
+            radio.value = option;
+            radio.checked = index === 0;
+            radio.style.marginRight = '10px';
+
+            const textSpan = document.createElement('span');
+            textSpan.textContent = option;
+
+            optionLabel.appendChild(radio);
+            optionLabel.appendChild(textSpan);
+
+            branchOptions.appendChild(optionLabel);
+        });
+    }
+
+    if (generateBranchesBtn && branchingSection && branchOptions) {
+        generateBranchesBtn.addEventListener('click', function() {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            generateBranchesBtn.disabled = true;
+            branchOptions.innerHTML = '<p>Φόρτωση επιλογών...</p>';
+            branchingSection.classList.remove('is-hidden');
+
+            fetch(`/continue_story/${storyId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrfToken
+                },
+                body: new URLSearchParams({
+                    csrf_token: csrfToken,
+                    num_options: '4'
+                })
+            })
+            .then(response => response.json().then(data => ({ ok: response.ok, data })))
+            .then(({ ok, data }) => {
+                if (!ok || !data.success || !Array.isArray(data.options) || !data.options.length) {
+                    throw new Error(data.error || 'Δεν βρέθηκαν διαθέσιμες διακλαδώσεις.');
+                }
+
+                renderBranchOptions(data.options);
+                showMessage(data.message || 'Οι διακλαδώσεις φορτώθηκαν.', 'success');
+            })
+            .catch(error => {
+                branchOptions.innerHTML = '<p>Δεν ήταν δυνατή η φόρτωση διακλαδώσεων.</p>';
+                showMessage(error.message || 'Σφάλμα κατά τη φόρτωση διακλαδώσεων.', 'error');
+            })
+            .finally(() => {
+                generateBranchesBtn.disabled = false;
+            });
+        });
+    }
+
+    if (cancelBranchBtn && branchingSection && branchOptions) {
+        cancelBranchBtn.addEventListener('click', function() {
+            branchingSection.classList.add('is-hidden');
+            branchOptions.innerHTML = '';
+        });
+    }
+
+    if (branchForm) {
+        branchForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const selectedOption = branchForm.querySelector('input[name="selected_option"]:checked');
+            if (!selectedOption) {
+                showMessage('Επιλέξτε μία διακλάδωση πρώτα.', 'error');
+                return;
+            }
+
+            const chapterNumber = Number("{{ story.chapters|length + 1 }}");
+            const chapterTitle = `Διακλάδωση ${chapterNumber}`;
+            const redirectUrl = `/append_story/${storyId}?chapter_number=${chapterNumber}&chapter_title=${encodeURIComponent(chapterTitle)}&prefill=${encodeURIComponent(selectedOption.value)}`;
+
+            showMessage('Άνοιγμα editor διακλάδωσης...', 'success');
+            setTimeout(() => {
+                window.location.href = redirectUrl;
+            }, 250);
+        });
+    }
+
+    // Handle AI continue form
+    const aiContinueForms = document.querySelectorAll('.ai-continue-form');
+    aiContinueForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const storyId = this.getAttribute('data-story-id');
+            const button = this.querySelector('button[type="submit"]');
+            const originalText = button.innerHTML;
+            
+            if (!confirm('Θέλετε να συνεχίσετε την ιστορία με AI;')) {
+                return;
+            }
+            
+            // Show loading state
+            button.innerHTML = '⏳ Επεξεργασία...';
+            button.disabled = true;
+            
+            fetch(this.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams(new FormData(this))
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(data.message || 'Επιτυχής συνέχεια με AI!', 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showMessage(data.error || 'Σφάλμα κατά την επεξεργασία', 'error');
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('Σφάλμα σύνδεσης με τον διακομιστή', 'error');
+                button.innerHTML = originalText;
+                button.disabled = false;
+            });
+        });
+    });
+
+    // Add CSS animations
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    `;
+    document.head.appendChild(style);
+});
+
+// Handle continue story form submission
+document.addEventListener('DOMContentLoaded', function() {
+    const continueStoryForm = document.querySelector('.continue-story-form');
+    if (continueStoryForm) {
+        continueStoryForm.addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('button[type="submit"], input[type="submit"]');
+            const originalContent = submitBtn ? (submitBtn.innerHTML || submitBtn.value) : '';
+
+            if (!confirm('Θέλετε να συνεχίσετε την ιστορία με AI;')) {
+                e.preventDefault();
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    if (submitBtn.tagName === 'BUTTON') {
+                        submitBtn.innerHTML = originalContent;
+                    } else if (submitBtn.value) {
+                        submitBtn.value = originalContent;
+                    }
+                }
+                return false;
+            }
+
+            e.preventDefault();
+            const formData = new FormData(this);
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            
+            fetch(this.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken
+                },
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    alert('✅ ' + data.message);
+                    location.reload();
+                } else {
+                    alert('❌ ' + data.error);
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        if (submitBtn.tagName === 'BUTTON') {
+                            submitBtn.innerHTML = originalContent;
+                        } else if (submitBtn.value) {
+                            submitBtn.value = originalContent;
+                        }
+                    }
+                }
+            })
+            .catch(error => {
+                alert('❌ Σφάλμα σύνδεσης: ' + error.message);
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    if (submitBtn.tagName === 'BUTTON') {
+                        submitBtn.innerHTML = originalContent;
+                    } else if (submitBtn.value) {
+                        submitBtn.value = originalContent;
+                    }
+                }
+            });
+            
+            return false;
+        });
+    }
+    
+    // Ensure comment form submits properly
+    const commentForm = document.querySelector('.comment-form');
+    if (commentForm) {
+        // Get story_id from data attribute or hidden input
+        const storyId = commentForm.getAttribute('data-story-id') || commentForm.querySelector('input[name="story_id"]')?.value;
+        const originalAction = commentForm.getAttribute('action');
+        
+        // Build correct action URL if needed
+        let correctAction = originalAction;
+        if (storyId && (!originalAction || originalAction.includes('[object'))) {
+            correctAction = `/story/${storyId}`;
+            commentForm.setAttribute('action', correctAction);
+        }
+        
+        console.log('Comment form setup - story_id:', storyId);
+        console.log('Comment form original action:', originalAction);
+        console.log('Comment form correct action:', correctAction);
+        
+        // Remove all required attributes to prevent browser validation
+        const inputs = commentForm.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.removeAttribute('required');
+            if (input.required !== undefined) {
+                input.required = false;
+            }
+            input.addEventListener('invalid', function(e) {
+                e.preventDefault();
+                this.setCustomValidity('');
+            });
+        });
+        
+        // Remove error classes from form groups
+        const formGroups = commentForm.querySelectorAll('.form-group');
+        formGroups.forEach(group => {
+            group.classList.remove('has-error', 'has-success');
+        });
+        
+        // Hide all error messages
+        const errorMessages = commentForm.querySelectorAll('.form-error-message');
+        errorMessages.forEach(msg => {
+            msg.style.display = 'none';
+        });
+        
+        // Prevent form validation
+        commentForm.addEventListener('invalid', function(e) {
+            e.preventDefault();
+        }, true);
+        
+        // Add click handler to submit button - handle submission directly
+        const submitButton = commentForm.querySelector('button[type="submit"]');
+        if (submitButton) {
+            submitButton.addEventListener('click', function(e) {
+                console.log('Submit button clicked!');
+                
+                const commentTextarea = commentForm.querySelector('textarea[name="comment"]');
+                const commentText = commentTextarea ? commentTextarea.value.trim() : '';
+                const csrfTokenInput = commentForm.querySelector('input[name="csrf_token"]');
+                const csrfToken = csrfTokenInput ? csrfTokenInput.value : '';
+                
+                console.log('Comment text:', commentText);
+                console.log('CSRF token exists:', !!csrfToken);
+                
+                if (!commentText) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    alert('Παρακαλώ εισάγετε ένα σχόλιο.');
+                    return false;
+                }
+                
+                if (!csrfToken) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    alert('Σφάλμα: Το CSRF token λείπει. Παρακαλώ ανανεώστε τη σελίδα και δοκιμάστε ξανά.');
+                    return false;
+                }
+                
+                // Ensure action is correct
+                if (correctAction) {
+                    commentForm.setAttribute('action', correctAction);
+                    console.log('Action set to:', correctAction);
+                }
+                
+                // Allow form to submit normally - don't prevent default
+                console.log('Allowing form to submit...');
+            }, true); // Use capture phase to run FIRST
+        }
+        
+        // Add simple submit handler that ensures form submits - MUST run FIRST
+        commentForm.addEventListener('submit', function(e) {
+            console.log('=== COMMENT FORM SUBMIT HANDLER TRIGGERED ===');
+            console.log('Comment form submitting...');
+            
+            // ALWAYS ensure action is correct before submission
+            const currentAction = this.getAttribute('action');
+            if (correctAction && (currentAction !== correctAction || currentAction.includes('[object') || !currentAction.includes('/story/'))) {
+                console.log('Fixing action before submit:', currentAction, '->', correctAction);
+                this.setAttribute('action', correctAction);
+            }
+            
+            console.log('Form action:', this.getAttribute('action'));
+            console.log('Form method:', this.getAttribute('method'));
+            
+            const commentTextarea = this.querySelector('textarea[name="comment"]');
+            const commentText = commentTextarea ? commentTextarea.value.trim() : '';
+            console.log('Comment text:', commentText);
+            
+            const actionInput = this.querySelector('input[name="action"]');
+            const action = actionInput ? actionInput.value : '';
+            console.log('Action:', action);
+            
+            const csrfTokenInput = this.querySelector('input[name="csrf_token"]');
+            const csrfToken = csrfTokenInput ? csrfTokenInput.value : '';
+            console.log('CSRF token exists:', !!csrfTokenInput);
+            console.log('CSRF token value:', csrfToken ? csrfToken.substring(0, 20) + '...' : 'MISSING');
+            
+            if (!csrfToken) {
+                console.log('ERROR: CSRF token missing!');
+                e.preventDefault();
+                e.stopPropagation(); // Stop other handlers
+                alert('Σφάλμα: Το CSRF token λείπει. Παρακαλώ ανανεώστε τη σελίδα και δοκιμάστε ξανά.');
+                return false;
+            }
+            
+            if (!commentText) {
+                console.log('ERROR: Comment text is empty!');
+                e.preventDefault();
+                e.stopPropagation(); // Stop other handlers
+                alert('Παρακαλώ εισάγετε ένα σχόλιο.');
+                return false;
+            }
+            
+            // Final check - ensure action is correct RIGHT BEFORE submission
+            if (correctAction) {
+                this.setAttribute('action', correctAction);
+                console.log('Final action check:', this.getAttribute('action'));
+            }
+            
+            // Don't prevent default - allow form to submit normally
+            console.log('Allowing form submission to:', this.getAttribute('action'));
+            console.log('=== END COMMENT FORM SUBMIT HANDLER ===');
+        }, { once: false, capture: true }); // Use capture phase to run FIRST
+    }
+    
+    // Remove all required attributes to prevent browser validation for other forms
+    const otherForms = document.querySelectorAll('.rating-form, .poll-form, .like-form, .continue-story-form');
+    otherForms.forEach(form => {
+        const inputs = form.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.removeAttribute('required');
+            if (input.required !== undefined) {
+                input.required = false;
+            }
+            input.addEventListener('invalid', function(e) {
+                e.preventDefault();
+                this.setCustomValidity('');
+            });
+        });
+        
+        // Remove error classes from form groups
+        const formGroups = form.querySelectorAll('.form-group');
+        formGroups.forEach(group => {
+            group.classList.remove('has-error', 'has-success');
+        });
+        
+        // Hide all error messages
+        const errorMessages = form.querySelectorAll('.form-error-message');
+        errorMessages.forEach(msg => {
+            msg.style.display = 'none';
+        });
+        
+        // Prevent form validation
+        form.addEventListener('invalid', function(e) {
+            e.preventDefault();
+        }, true);
+    });
+});
+</script>
+{% endblock %}
+

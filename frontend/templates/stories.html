@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Όλες οι Ιστορίες - Anime Stories{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stories_page.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+
+{% block content %}
+<div class="container stories-page-container">
+    <section class="hero stories-hero" aria-labelledby="stories-heading">
+        <div class="hero-content">
+            <i class="fas fa-book-open stories-hero-icon" aria-hidden="true"></i>
+            <h1 id="stories-heading">Όλες οι Ιστορίες</h1>
+            <p>Εξερευνήστε τις πιο δημοφιλείς και πρόσφατες anime ιστορίες</p>
+        </div>
+    </section>
+
+    <!-- Filter and Sort Controls -->
+    <div class="filters mb-4">
+        <div class="row">
+            <div class="col-md-6">
+                <select class="form-control" id="genreFilter" aria-label="Filter by genre">
+                    <option value="">Όλες οι κατηγορίες</option>
+                    {% for genre in genres %}
+                    <option value="{{ genre.id }}" {% if current_genre == genre.id %}selected{% endif %}>
+                        {{ genre.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <select class="form-control" id="sortFilter" aria-label="Sort stories">
+                    <option value="newest" {% if request.args.get('sort') == 'newest' or not request.args.get('sort') %}selected{% endif %}>Νεότερες πρώτα</option>
+                    <option value="oldest" {% if request.args.get('sort') == 'oldest' %}selected{% endif %}>Παλαιότερες πρώτα</option>
+                    <option value="rating" {% if request.args.get('sort') == 'rating' %}selected{% endif %}>Βαθμολογία</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stories Grid -->
+    <div class="row">
+        {% for story in stories.items %}
+        <div class="col-md-4 mb-4">
+            <div class="card story-card">
+                {% if story.cover_image and story.cover_image != 'default_story.jpg' %}
+                <img src="{{ url_for('static', filename='images/' + story.cover_image) }}" class="card-img-top" alt="{{ story.title }}" onerror="this.onerror=null;this.remove();">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a href="{{ url_for('stories.story_detail', story_id=story.id) }}" class="text-decoration-none">
+                            {{ story.title }}
+                        </a>
+                        {% if story.is_collaborative %}
+                        <span class="badge bg-success">Συνεργατική</span>
+                        {% endif %}
+                    </h5>
+                    {% if story.summary %}
+                    <p class="card-text">{{ story.summary[:100] }}{% if story.summary|length > 100 %}...{% endif %}</p>
+                    {% endif %}
+                    <div class="story-meta">
+                        <small class="text-muted">
+                            <i class="fas fa-user"></i> {{ story.author.username }}<br>
+                            <i class="fas fa-calendar"></i> {{ story.created_at.strftime('%d/%m/%Y') }}<br>
+                            {% if story.genre %}
+                            <i class="fas fa-tag"></i> {{ story.genre.name }}<br>
+                            {% endif %}
+                            <i class="fas fa-eye"></i> {{ story.view_count }} προβολές<br>
+                            <i class="fas fa-star"></i> {{ "%.1f"|format(story.get_average_rating()) }} ({{ story.get_rating_count() }} αξιολογήσεις)
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-heart"></i> {{ story.likes }} likes
+                        </small>
+                        <a href="{{ url_for('stories.story_detail', story_id=story.id) }}" class="btn btn-primary btn-sm">
+                            Διαβάστε περισσότερα
+                        </a>
+                        <a href="{{ url_for('stories.append_story', story_id=story.id) }}" class="btn btn-secondary btn-sm ms-2">
+                            📝 Συνέχεια Ιστορίας
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if stories.has_prev or stories.has_next %}
+    <nav class="pagination-nav" aria-label="Πλοήγηση σελίδων ιστοριών">
+        <div class="pagination justify-content-center" role="list">
+            {% if stories.has_prev %}
+            <div class="page-item" role="listitem">
+                <a class="page-link" href="{{ url_for('main.stories', page=stories.prev_num, genre=current_genre, sort=request.args.get('sort')) }}">Προηγούμενο</a>
+            </div>
+            {% endif %}
+            {% for page_num in stories.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num == stories.page %}
+                    <div class="page-item active" role="listitem"><span class="page-link">{{ page_num }}</span></div>
+                    {% else %}
+                    <div class="page-item" role="listitem">
+                        <a class="page-link" href="{{ url_for('main.stories', page=page_num, genre=current_genre, sort=request.args.get('sort')) }}">{{ page_num }}</a>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <div class="page-item disabled" role="listitem"><span class="page-link">...</span></div>
+                {% endif %}
+            {% endfor %}
+            {% if stories.has_next %}
+            <div class="page-item" role="listitem">
+                <a class="page-link" href="{{ url_for('main.stories', page=stories.next_num, genre=current_genre, sort=request.args.get('sort')) }}">Επόμενο</a>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+</div>
+
+<script>
+document.getElementById('genreFilter').addEventListener('change', function() {
+    const genre = this.value;
+    const sort = document.getElementById('sortFilter').value;
+    const url = new URL(window.location);
+    if (genre) {
+        url.searchParams.set('genre', genre);
+    } else {
+        url.searchParams.delete('genre');
+    }
+    url.searchParams.set('sort', sort);
+    window.location.href = url.toString();
+});
+
+document.getElementById('sortFilter').addEventListener('change', function() {
+    const sort = this.value;
+    const genre = document.getElementById('genreFilter').value;
+    const url = new URL(window.location);
+    url.searchParams.set('sort', sort);
+    if (genre) {
+        url.searchParams.set('genre', genre);
+    }
+    window.location.href = url.toString();
+});
+</script>
+{% endblock %}
+
+
+
+

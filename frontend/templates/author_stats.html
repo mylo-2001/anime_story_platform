@@ -1,0 +1,25 @@
+﻿{% extends "base.html" %}
+{% block title %}Στατιστικά Συγγραφέα - Anime Stories{% endblock %}
+{% block additional_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/author_stats.css') }}?v={{ range(1, 100000) | random }}">{% endblock %}
+{% block content %}
+<div class="page-container author-stats-container bg-secondary">
+    <h1>Στατιστικά Συγγραφέα: {{ user.username }}</h1>
+    <p>Συνολικές Ιστορίες: {{ total_stories }}</p>
+    <p>Συνολικές Λέξεις: {{ total_words }}</p>
+    <p>Συνολικές Προβολές: {{ total_views }}</p>
+    <p>Μέσος Όρος Αξιολόγησης: {{ "%.1f"|format(avg_rating) }}</p>
+    <p>Μέσος Όρος Χρόνου Ανάγνωσης: {{ "%.1f"|format(avg_reading_time) }} λεπτά</p>
+
+    <h2>Κορυφαίες Ιστορίες (κατά προβολές)</h2>
+    {% if top_stories %}
+    <div class="stories-list" role="list">{%- for story in top_stories -%}<div class="list-row bg-primary" role="listitem"><strong>{{ story.title }}</strong> - {{ story.total_views }} - <a href="{{ url_for('stories.story_stats', story_id=story.id) }}">View Stats</a></div>{%- endfor -%}</div>
+    {% else %}
+    <p>Δεν υπάρχουν ιστορίες για αυτόν τον συγγραφέα.</p>
+    {% endif %}
+
+    {% if most_liked_story %}
+    <h2>Πιο Αρεστή Ιστορία</h2>
+    <p><strong>{{ most_liked_story.title }}</strong> - Likes: {{ most_liked_story.likes }}</p>
+    {% endif %}
+</div>
+{% endblock %}

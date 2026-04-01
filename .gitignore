@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+*$py.class
+*.so
+.Python
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+venv_new/
+
+# Flask
+instance/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite*
+backend/instance/*.db
+
+# Environment variables
+.env
+.env.local
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+!backend/example_env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+!logs/.gitkeep
+backend/logs/
+!backend/logs/.gitkeep
+
+# Backups
+backups/
+!backups/.gitkeep
+
+# Static files (uploaded by users)
+static/profile_pics/*
+!static/profile_pics/.gitkeep
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/

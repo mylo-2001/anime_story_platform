@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Τα Σύμπαντά μου - Anime Stories{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/universes.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="page-container">
+    <div class="page-content">
+        <div class="page-header">
+            <h1>🌌 Τα Σύμπαντά μου</h1>
+            <p class="page-subtitle">Δείτε και διαχειριστείτε τα σύμπαντα που έχετε δημιουργήσει</p>
+        </div>
+
+        {% if created_universes or member_universes %}
+        {% if created_universes %}
+        <div class="section-header">
+            <h2>📝 Σύμπαντα που Δημιούργησα</h2>
+        </div>
+        <div class="universes-grid">
+            {% for universe in created_universes %}
+            <div class="universe-card">
+                <div class="universe-header">
+                    <h3><a href="{{ url_for('universes.universe_detail', universe_id=universe.id) }}">{{ universe.name }}</a></h3>
+                    <span class="universe-status {% if universe.is_public %}public{% else %}private{% endif %}">
+                        {% if universe.is_public %}Δημόσιο{% else %}Ιδιωτικό{% endif %}
+                    </span>
+                </div>
+                <p class="universe-description">{{ universe.description[:100] }}{% if universe.description|length > 100 %}...{% endif %}</p>
+                {% if universe.lore %}
+                <div class="universe-lore">
+                    <strong>Ιστορία:</strong> {{ universe.lore[:150] }}{% if universe.lore|length > 150 %}...{% endif %}
+                </div>
+                {% endif %}
+                <div class="universe-meta">
+                    <span class="meta-item">📅 Δημιουργήθηκε: {{ universe.created_at.strftime('%d/%m/%Y') }}</span>
+                    <span class="meta-item">👥 Μέλη: {{ universe.members|length }}</span>
+                    <span class="meta-item">📖 Ιστορίες: {{ universe.stories|length }}</span>
+                </div>
+                <div class="universe-actions">
+                    <a href="{{ url_for('universes.universe_detail', universe_id=universe.id) }}" class="btn primary">Προβολή</a>
+                    <a href="{{ url_for('universes.edit_universe', universe_id=universe.id) }}" class="btn secondary">Επεξεργασία</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if member_universes %}
+        <div class="section-header">
+            <h2>👥 Σύμπαντα στα οποία Συμμετέχω</h2>
+        </div>
+        <div class="universes-grid">
+            {% for universe in member_universes %}
+            <div class="universe-card">
+                <div class="universe-header">
+                    <h3><a href="{{ url_for('universes.universe_detail', universe_id=universe.id) }}">{{ universe.name }}</a></h3>
+                    <span class="universe-status {% if universe.is_public %}public{% else %}private{% endif %}">
+                        {% if universe.is_public %}Δημόσιο{% else %}Ιδιωτικό{% endif %}
+                    </span>
+                </div>
+                <p class="universe-description">{{ universe.description[:100] }}{% if universe.description|length > 100 %}...{% endif %}</p>
+                <div class="universe-meta">
+                    <span class="meta-item">👤 Δημιουργός: {{ universe.creator.username }}</span>
+                    <span class="meta-item">👥 Μέλη: {{ universe.members|length }}</span>
+                    <span class="meta-item">📖 Ιστορίες: {{ universe.stories|length }}</span>
+                </div>
+                <div class="universe-actions">
+                    <a href="{{ url_for('universes.universe_detail', universe_id=universe.id) }}" class="btn primary">Προβολή</a>
+                    <button class="btn danger leave-universe-btn" data-universe-id="{{ universe.id }}">Αποχώρηση</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🌌</div>
+            <h3>Δεν έχετε δημιουργήσει ή συμμετάσχει σε σύμπαντα ακόμα</h3>
+            <p>Τα σύμπαντα σας επιτρέπουν να οργανώσετε ιστορίες σε έναν κοινό κόσμο.</p>
+            <a href="{{ url_for('universes.create_universe') }}" class="btn primary">Δημιουργία Πρώτου Σύμπαντος</a>
+        </div>
+        {% endif %}
+
+        <div class="page-actions">
+            <a href="{{ url_for('users.profile', username=current_user.username) }}" class="btn secondary">← Πίσω στο Προφίλ</a>
+            <a href="{{ url_for('universes.universes') }}" class="btn outline">Δείτε Δημόσια Σύμπαντα</a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    
+    // Handle leave universe button
+    document.querySelectorAll('.leave-universe-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const universeId = this.dataset.universeId;
+            if (confirm('Θέλετε να αποχωρήσετε από αυτό το σύμπαν;')) {
+                fetch(`/leave_universe/${universeId}`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken,
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                        location.reload();
+                    } else {
+                        alert(data.error || 'Σφάλμα κατά την αποχώρηση');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Σφάλμα κατά την αποστολή');
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

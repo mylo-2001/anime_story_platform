@@ -1,0 +1,32 @@
+.author-stats-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 1rem;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    color: var(--text-primary);
+}
+.author-stats-container h1, .author-stats-container h2 {
+    color: var(--text-primary);
+}
+.stories-list {
+    list-style-type: none;
+    padding: 0;
+}
+.stories-list li {
+    background: var(--bg-primary);
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    color: var(--text-primary);
+}
+.stories-list a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+}
+.stories-list a:hover {
+    text-decoration: underline;
+}

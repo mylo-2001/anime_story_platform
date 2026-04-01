@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}Αναζήτηση - Anime Stories{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}?v={{ asset_v }}">
+{% endblock %}
+{% block content %}
+<div class="search-container">
+    <div class="hero">
+        <div class="hero-content">
+            <h1><i class="fas fa-search"></i> Αναζήτηση</h1>
+            <p>Βρείτε χρήστες ή ιστορίες</p>
+        </div>
+    </div>
+    <div class="search-card">
+
+        <form method="GET" action="{{ url_for('search.search') }}" class="search-form" novalidate>
+            <div class="search-type-selector">
+                <label class="search-type-option">
+                    <input type="radio" name="search_type" value="users" {% if search_type == 'users' or not search_type %}checked{% endif %}>
+                    <span>Χρήστες</span>
+                </label>
+                <label class="search-type-option">
+                    <input type="radio" name="search_type" value="stories" {% if search_type == 'stories' %}checked{% endif %}>
+                    <span>Ιστορίες</span>
+                </label>
+            </div>
+
+            <div class="search-input-group">
+                <i class="fas fa-search search-input-icon"></i>
+                <input type="text" name="q" value="{{ query }}" placeholder="Αναζητήστε..." class="search-input" id="search-input">
+                <select name="genre" class="genre-select{% if search_type != 'stories' %} is-hidden{% endif %}" id="genre-select" aria-label="Φίλτρο ανά είδος">
+                    <option value="">Όλα τα είδη</option>
+                    <option value="Isekai" {% if genre == 'Isekai' %}selected{% endif %}>Isekai</option>
+                    <option value="Romance" {% if genre == 'Romance' %}selected{% endif %}>Romance</option>
+                    <option value="Action" {% if genre == 'Action' %}selected{% endif %}>Action</option>
+                    <option value="Fantasy" {% if genre == 'Fantasy' %}selected{% endif %}>Fantasy</option>
+                    <option value="Sci-Fi" {% if genre == 'Sci-Fi' %}selected{% endif %}>Sci-Fi</option>
+                    <option value="Horror" {% if genre == 'Horror' %}selected{% endif %}>Horror</option>
+                    <option value="Comedy" {% if genre == 'Comedy' %}selected{% endif %}>Comedy</option>
+                    <option value="Drama" {% if genre == 'Drama' %}selected{% endif %}>Drama</option>
+                    <option value="Adventure" {% if genre == 'Adventure' %}selected{% endif %}>Adventure</option>
+                    <option value="Mystery" {% if genre == 'Mystery' %}selected{% endif %}>Mystery</option>
+                    <option value="Slice of Life" {% if genre == 'Slice of Life' %}selected{% endif %}>Slice of Life</option>
+                    <option value="Mecha" {% if genre == 'Mecha' %}selected{% endif %}>Mecha</option>
+                    <option value="Sports" {% if genre == 'Sports' %}selected{% endif %}>Sports</option>
+                    <option value="Supernatural" {% if genre == 'Supernatural' %}selected{% endif %}>Supernatural</option>
+                </select>
+                <button type="submit" class="search-btn" aria-label="Εκτέλεση αναζήτησης">
+                    <i class="fas fa-search"></i>
+                    <span>Αναζήτηση</span>
+                </button>
+            </div>
+        </form>
+
+        {% if query or genre %}
+        <div class="search-results">
+            {% if search_type == 'stories' %}
+                <h3>{% if genre %}Ιστορίες στο είδος "{{ genre }}"{% else %}Αποτελέσματα για "{{ query }}"{% endif %}</h3>
+                {% if stories %}
+                <div class="stories-list">
+                    {% for story in stories %}
+                    <a href="{{ url_for('stories.story_detail', story_id=story.id) }}" class="story-item">
+                        <div class="story-info">
+                            <div class="story-avatar">{{ story.title[0]|upper }}</div>
+                            <div class="story-details">
+                                <h4>{{ story.title }}</h4>
+                                <p>από {{ story.author.username }}</p>
+                            </div>
+                        </div>
+                        <div class="story-meta">
+                            <span class="story-type">{{ story.story_type }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="no-results">
+                    <div class="no-results-icon">📚</div>
+                    <h4>Δεν βρέθηκαν ιστορίες</h4>
+                    <p>Δοκιμάστε διαφορετικούς όρους αναζήτησης ή επιλέξτε άλλο είδος</p>
+                </div>
+                {% endif %}
+            {% else %}
+                {% if query %}
+                <h3>Αποτελέσματα για "{{ query }}"</h3>
+                {% else %}
+                <h3>Αναζήτηση Χρηστών</h3>
+                {% endif %}
+                {% if users %}
+                <div class="users-list">
+                    {% for user in users %}
+                    <div class="user-item">
+                        <div class="user-info">
+                            <div class="user-avatar">{{ user.username[0]|upper }}</div>
+                            <div class="user-details">
+                                <h4>{{ user.username }}</h4>
+                                <p>{{ user.stories|length }} ιστορίες</p>
+                            </div>
+                        </div>
+                        <div class="user-actions">
+                            {% if current_user.is_authenticated and user.id != current_user.id %}
+                                {% if current_user.is_following(user) %}
+                                <button type="button" class="follow-btn unfollow follow-form" data-username="{{ user.username }}" data-action="unfollow" aria-label="Αποακολούθηση {{ user.username }}"><i class="fas fa-user-check"></i> Ακολουθείτε</button>
+                                {% else %}
+                                <button type="button" class="follow-btn follow follow-form" data-username="{{ user.username }}" data-action="follow" aria-label="Ακολούθηση {{ user.username }}"><i class="fas fa-user-plus"></i> Ακολούθησε</button>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="no-results">
+                    <div class="no-results-icon">👤</div>
+                    <h4>Δεν βρέθηκαν χρήστες</h4>
+                    <p>Δοκιμάστε διαφορετικούς όρους αναζήτησης</p>
+                </div>
+                {% endif %}
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const radioButtons = document.querySelectorAll('input[name="search_type"]');
+    const genreSelect = document.getElementById('genre-select');
+    const searchInput = document.getElementById('search-input');
+    const searchForm = document.querySelector('.search-form');
+    const searchBtn = document.querySelector('.search-btn');
+
+    function updateSelectedButton() {
+        radioButtons.forEach(radio => {
+            const option = radio.closest('.search-type-option');
+            if (radio.checked) {
+                option.classList.add('selected');
+            } else {
+                option.classList.remove('selected');
+            }
+        });
+    }
+
+    function toggleGenreSelect() {
+        const selectedType = document.querySelector('input[name="search_type"]:checked').value;
+        if (selectedType === 'stories') {
+            // Smooth transition for genre select
+            genreSelect.classList.remove('is-hidden');
+            genreSelect.style.display = 'block';
+            setTimeout(() => {
+                genreSelect.style.opacity = '1';
+                genreSelect.style.maxHeight = '1000px';
+            }, 10);
+            searchInput.placeholder = 'Αναζητήστε τίτλους ή περιεχόμενο...';
+        } else {
+            // Smooth transition for hiding
+            genreSelect.style.opacity = '0';
+            genreSelect.style.maxHeight = '0';
+            setTimeout(() => {
+                genreSelect.classList.add('is-hidden');
+                genreSelect.style.display = 'none';
+            }, 300);
+            searchInput.placeholder = 'Αναζητήστε χρήστες...';
+        }
+    }
+
+    // Add loading state on form submit
+    if (searchForm && searchBtn) {
+        searchForm.addEventListener('submit', function(e) {
+            console.log('Search form submitting...');
+            // Only add loading if there's actually a query or genre selected
+            const query = searchInput.value.trim();
+            const genre = genreSelect ? genreSelect.value : '';
+            const selectedType = document.querySelector('input[name="search_type"]:checked').value;
+            
+            console.log('Query:', query);
+            console.log('Search type:', selectedType);
+            console.log('Genre:', genre);
+            
+            // Allow form to submit - don't prevent default
+            if (query || (selectedType === 'stories' && genre)) {
+                searchBtn.classList.add('loading');
+                searchBtn.disabled = true;
+                const btnText = searchBtn.querySelector('span');
+                if (btnText) {
+                    btnText.textContent = 'Αναζήτηση...';
+                }
+            } else {
+                // If no query and not stories with genre, still allow submission
+                console.log('No query provided, but allowing form submission');
+            }
+        });
+    }
+
+    radioButtons.forEach(radio => {
+        radio.addEventListener('change', function() {
+            updateSelectedButton();
+            toggleGenreSelect();
+        });
+    });
+
+    // Initial check
+    updateSelectedButton();
+    toggleGenreSelect();
+    
+    // Initialize genre select state
+    if (genreSelect) {
+        const selectedType = document.querySelector('input[name="search_type"]:checked').value;
+        if (selectedType === 'stories') {
+            genreSelect.style.opacity = '1';
+            genreSelect.style.maxHeight = '1000px';
+        } else {
+            genreSelect.style.opacity = '0';
+            genreSelect.style.maxHeight = '0';
+        }
+    }
+    
+    // Remove all required attributes to prevent browser validation
+    if (searchForm) {
+        const inputs = searchForm.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.removeAttribute('required');
+            if (input.required !== undefined) {
+                input.required = false;
+            }
+            input.addEventListener('invalid', function(e) {
+                e.preventDefault();
+                this.setCustomValidity('');
+            });
+        });
+        
+        // Remove error classes from form groups
+        const formGroups = searchForm.querySelectorAll('.form-group');
+        formGroups.forEach(group => {
+            group.classList.remove('has-error', 'has-success');
+        });
+        
+        // Hide all error messages
+        const errorMessages = searchForm.querySelectorAll('.form-error-message');
+        errorMessages.forEach(msg => {
+            msg.style.display = 'none';
+        });
+        
+        // Prevent form validation
+        searchForm.addEventListener('invalid', function(e) {
+            e.preventDefault();
+        }, true);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Εγγραφή{% endblock %}
+{% block additional_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}?v={{ range(1, 100000) | random }}">{% endblock %}
+{% block content %}
+<div class="auth-page-container">
+    <!-- Wrapper starts in register mode -->
+    <div class="auth-wrapper mode-register" id="auth-wrapper">
+        <div class="auth-slider">
+            
+            <!-- --- Login Panel --- -->
+            <div class="auth-panel login-panel">
+                <div class="hero">
+                    <div class="hero-content" style="text-align:center; margin-bottom: 20px;">
+                        <h2 style="font-size: 1.8em; color: #1e40af;"><i class="fas fa-sign-in-alt"></i> Σύνδεση</h2>
+                        <p style="color: #64748b; margin-top:5px;">Καλώς ήρθατε πίσω!</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('auth.login') }}" class="login-form" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group">
+                        <label for="login-username"><i class="fas fa-user"></i> Όνομα χρήστη:</label>
+                        <input type="text" id="login-username" name="username" 
+                               placeholder="Εισάγετε το όνομα χρήστη" required autocomplete="username">
+                        <small class="form-help">Εισάγετε το όνομα χρήστη σας</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password"><i class="fas fa-lock"></i> Κωδικός:</label>
+                        <input type="password" id="login-password" name="password" 
+                               placeholder="Εισάγετε τον κωδικό σας" required autocomplete="current-password">
+                        <small class="form-help">Εισάγετε τον κωδικό πρόσβασης σας</small>
+                    </div>
+                    <button type="submit" class="login-btn btn-primary" id="login-btn">
+                        <i class="fas fa-sign-in-alt"></i> Σύνδεση
+                    </button>
+                </form>
+                <div class="login-footer">
+                    <p>Δεν έχετε λογαριασμό; 
+                        <a href="javascript:void(0)" class="toggle-auth" data-target="register">
+                            <i class="fas fa-chevron-circle-up"></i> Εγγραφείτε (Swipe Up)
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- --- Register Panel --- -->
+            <div class="auth-panel register-panel">
+                <div class="hero">
+                    <div class="hero-content" style="text-align:center; margin-bottom: 20px;">
+                        <h2 style="font-size: 1.8em; color: #1e40af;"><i class="fas fa-user-plus"></i> Εγγραφή</h2>
+                        <p style="color: #64748b; margin-top:5px;">Δημιουργήστε τον λογαριασμό σας</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('auth.register') }}" class="register-form" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group">
+                        <label for="reg-username"><i class="fas fa-user"></i> Όνομα χρήστη:</label>
+                        <input type="text" id="reg-username" name="username" 
+                               placeholder="Επιλέξτε όνομα χρήστη" required autocomplete="username">
+                        <small class="form-help">Επιλέξτε ένα μοναδικό όνομα χρήστη</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password"><i class="fas fa-lock"></i> Κωδικός:</label>
+                        <input type="password" id="reg-password" name="password" 
+                               placeholder="Επιλέξτε κωδικό" required autocomplete="new-password">
+                        <small class="form-help">Τουλάχιστον 6 χαρακτήρες</small>
+                    </div>
+                    <button type="submit" class="register-btn btn-primary" id="register-btn">
+                        <i class="fas fa-user-plus"></i> Εγγραφή
+                    </button>
+                </form>
+                <div class="register-footer" style="text-align:center; margin-top:25px; border-top:1px solid #e2e8f0; padding-top:25px;">
+                    <p>Έχετε ήδη λογαριασμό; 
+                        <a href="javascript:void(0)" class="toggle-auth" data-target="login">
+                            <i class="fas fa-chevron-circle-down"></i> Συνδεθείτε (Swipe Down)
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const wrapper = document.getElementById('auth-wrapper');
+    const toggles = document.querySelectorAll('.toggle-auth');
+    
+    toggles.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = this.getAttribute('data-target');
+            if (target === 'register') {
+                wrapper.classList.remove('mode-login');
+                wrapper.classList.add('mode-register');
+                /* Push state so URL changes without reload, and back button works */
+                window.history.pushState({"auth": "register"}, "Εγγραφή", "{{ url_for('auth.register') }}");
+            } else {
+                wrapper.classList.remove('mode-register');
+                wrapper.classList.add('mode-login');
+                /* Push state */
+                window.history.pushState({"auth": "login"}, "Σύνδεση", "{{ url_for('auth.login') }}");
+            }
+        });
+    });
+
+    // Handle back/forward buttons
+    window.addEventListener('popstate', function(e) {
+        if (window.location.pathname.includes('register')) {
+            wrapper.classList.remove('mode-login');
+            wrapper.classList.add('mode-register');
+        } else if (window.location.pathname.includes('login')) {
+            wrapper.classList.remove('mode-register');
+            wrapper.classList.add('mode-login');
+        }
+    });
+
+    // Submit form handlers to ensure CSRF works
+    const forms = document.querySelectorAll('form');
+    forms.forEach(form => {
+        const newForm = form.cloneNode(true);
+        form.parentNode.replaceChild(newForm, form);
+        
+        newForm.addEventListener('submit', function(e) {
+            // Ensure form submits
+            return true;
+        }, { once: false, capture: false });
+    });
+});
+</script>
+{% endblock %}

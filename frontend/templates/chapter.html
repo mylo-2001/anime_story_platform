@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ story.title }} - Κεφάλαιο {{ chapter.chapter_number }}{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/story_page.css') }}?v={{ range(1, 100000) | random }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chapter.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="page-container">
+    <div class="page-content">
+    <div class="story-card">
+        <div class="story-header">
+            <h1>{{ story.title }}</h1>
+            <div class="chapter-navigation">
+                <a href="{{ url_for('stories.story_detail', story_id=story.id) }}" class="nav-btn back-to-story">
+                    📖 Επιστροφή στην Ιστορία
+                </a>
+                <div class="chapter-info">
+                    <span class="chapter-title">{{ chapter.title }}</span>
+                    <span class="chapter-number">Κεφάλαιο {{ chapter.chapter_number }} από {{ total_chapters }}</span>
+                </div>
+                <div class="nav-buttons">
+                    {% if prev_chapter %}
+                    <a href="{{ url_for('stories.chapter_detail', story_id=story.id, chapter_number=prev_chapter) }}" class="nav-btn prev-btn">
+                        ← Προηγούμενο
+                    </a>
+                    {% endif %}
+                    {% if next_chapter %}
+                    <a href="{{ url_for('stories.chapter_detail', story_id=story.id, chapter_number=next_chapter) }}" class="nav-btn next-btn">
+                        Επόμενο →
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="story-meta">
+                <div class="author-info">
+                    <div class="author-avatar">{{ story.author.username[0]|upper }}</div>
+                    <span class="author-name">{{ story.author.username }}</span>
+                </div>
+                <div class="story-stats">
+                    <span class="story-date">{{ chapter.created_at.strftime('%d/%m/%Y') if chapter.created_at else 'Πρόσφατα' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chapter-content">
+            <p>{{ chapter.content }}</p>
+        </div>
+
+        {% if current_user.is_authenticated and current_user.id == story.author.id %}
+        <div class="chapter-actions">
+            <div class="chapter-author-actions">
+                <a href="{{ url_for('stories.append_story', story_id=story.id) }}" class="action-btn btn-primary" aria-label="Συνέχισε την ιστορία">
+                    <i class="fas fa-plus"></i> Συνέχισε την Ιστορία
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+
+{% endblock %}

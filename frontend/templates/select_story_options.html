@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}Επιλογές Ιστορίας - Anime Stories{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/new_story.css') }}?v={{ range(1, 100000) | random }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/select_story_options.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="new-story-container">
+    <div class="hero">
+        <div class="hero-content select-story-hero">
+            <i class="fas fa-magic select-story-hero-icon"></i>
+            <h1>Επιλογές Ιστορίας</h1>
+            <p>Επιλέξτε τις προτιμήσεις σας για τη νέα ιστορία σας</p>
+        </div>
+    </div>
+    <div class="new-story-card">
+        <form method="POST" action="{{ url_for('stories.select_story_options') }}" class="story-form select-story-form" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="select-story-form-group">
+                <label>
+                    <i class="fas fa-tags"></i>
+                    <span>Τύποι Ιστορίας</span>
+                </label>
+                <div class="custom-select-wrapper">
+                    <button type="button" id="types-trigger" class="custom-select-trigger" aria-label="Επιλέξτε τύπους ιστορίας" aria-expanded="false" aria-controls="types-dropdown">
+                        <span id="types-text">Επιλέξτε τύπους</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div id="types-dropdown" class="custom-select-dropdown hidden" role="listbox" aria-multiselectable="true">
+                        <div class="type-badge" data-value="General"><i class="fas fa-globe"></i> Γενικό</div>
+                        <div class="type-badge" data-value="Isekai"><i class="fas fa-portal-enter"></i> Isekai</div>
+                        <div class="type-badge" data-value="Action"><i class="fas fa-fist-raised"></i> Δράση</div>
+                        <div class="type-badge" data-value="Adventure"><i class="fas fa-map-marked-alt"></i> Περιπέτεια</div>
+                        <div class="type-badge" data-value="Comedy"><i class="fas fa-laugh"></i> Κωμωδία</div>
+                        <div class="type-badge" data-value="Drama"><i class="fas fa-theater-masks"></i> Δράμα</div>
+                        <div class="type-badge" data-value="Fantasy"><i class="fas fa-dragon"></i> Φαντασία</div>
+                        <div class="type-badge" data-value="Horror"><i class="fas fa-ghost"></i> Τρόμος</div>
+                        <div class="type-badge" data-value="Mystery"><i class="fas fa-search"></i> Μυστήριο</div>
+                        <div class="type-badge" data-value="Romance"><i class="fas fa-heart"></i> Ρομάντζο</div>
+                        <div class="type-badge" data-value="Sci-Fi"><i class="fas fa-rocket"></i> Επιστημονική Φαντασία</div>
+                        <div class="type-badge" data-value="Slice of Life"><i class="fas fa-coffee"></i> Καθημερινή Ζωή</div>
+                        <div class="type-badge" data-value="Supernatural"><i class="fas fa-magic"></i> Υπερφυσικό</div>
+                        <div class="type-badge" data-value="Thriller"><i class="fas fa-exclamation-triangle"></i> Θρίλερ</div>
+                    </div>
+                </div>
+                <input type="hidden" id="story_types" name="story_types" value="">
+                <small>
+                    <i class="fas fa-info-circle"></i> Μπορείτε να επιλέξετε πολλούς τύπους
+                </small>
+            </div>
+
+            <div class="select-story-form-group">
+                <label for="characters">
+                    <i class="fas fa-users"></i>
+                    <span>Βασικοί Χαρακτήρες</span>
+                </label>
+                <input type="text" id="characters" name="characters" placeholder="ο φαραω, ο χταπ, ο μηδε, ο κοντοπας, ο μπρουξ">
+                <small>
+                    <i class="fas fa-lightbulb"></i> Διαχωρίστε τους χαρακτήρες με κόμμα
+                </small>
+            </div>
+
+            <div class="select-story-form-group">
+                <label for="universe_id">
+                    <i class="fas fa-globe-americas"></i>
+                    <span>Σύμπαν <span class="optional-text">(προαιρετικό)</span></span>
+                </label>
+                <select id="universe_id" name="universe_id">
+                    <option value="">Επιλέξτε σύμπαν (προαιρετικό)</option>
+                    {% for available_universe in available_universes %}
+                    <option value="{{ available_universe.id }}" {% if universe and universe.id == available_universe.id %}selected{% endif %}>{{ available_universe.name }}{% if not available_universe.is_public %} (Ιδιωτικό){% endif %}</option>
+                    {% endfor %}
+                </select>
+                <small>
+                    <i class="fas fa-star optional-icon"></i> Κερδίστε επιπλέον XP δημιουργώντας ιστορία σε σύμπαν!
+                </small>
+            </div>
+
+            <div class="select-story-form-group">
+                <label for="tags">
+                    <i class="fas fa-hashtag"></i>
+                    <span>Tags/Genres</span>
+                </label>
+                <input type="text" id="tags" name="tags" placeholder="isekai, shonen, romance, horror">
+                <small>
+                    <i class="fas fa-lightbulb"></i> Διαχωρίστε τα tags με κόμμα
+                </small>
+            </div>
+
+            <div class="option-card">
+                <div class="option-item">
+                    <input type="checkbox" id="is_collaborative" name="is_collaborative" value="1" {% if preselect_collab %}checked{% endif %}>
+                    <label for="is_collaborative">
+                        <i class="fas fa-users-cog"></i>
+                        <span>Συνεργατική Ιστορία</span>
+                    </label>
+                </div>
+                <small>
+                    <i class="fas fa-info-circle"></i> Επιτρέψτε σε συγκεκριμένους χρήστες να συνεχίσουν την ιστορία σας
+                </small>
+                
+                <div id="collaborators-section" class="collaborators-section" {% if not preselect_collab %}hidden{% endif %}>
+                    <label for="collaborators">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Συνεργάτες</span>
+                    </label>
+                    <input type="text" id="collaborators" name="collaborators" placeholder="username1, username2, username3">
+                    <small>
+                        <i class="fas fa-lightbulb"></i> Εισάγετε usernames διαχωρισμένα με κόμμα. Αφήστε κενό για να επιτρέψετε σε όλους.
+                    </small>
+                </div>
+            </div>
+
+            <div class="option-card">
+                <div class="option-item">
+                    <input type="checkbox" id="has_poll" name="has_poll" value="1">
+                    <label for="has_poll">
+                        <i class="fas fa-poll"></i>
+                        <span>Προσθήκη Δημοσκόπησης</span>
+                    </label>
+                </div>
+                <small>
+                    <i class="fas fa-info-circle"></i> Οι αναγνώστες μπορούν να ψηφίσουν για το τι θα συμβεί στο επόμενο κεφάλαιο
+                </small>
+            </div>
+
+            <div class="select-story-form-actions">
+                <button type="submit" class="select-story-submit-btn">
+                    <span>Επόμενο</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <a href="{{ url_for('main.index') }}" class="select-story-cancel-btn">
+                    <i class="fas fa-times"></i>
+                    <span>Ακύρωση</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const typesTrigger = document.getElementById('types-trigger');
+    const typesDropdown = document.getElementById('types-dropdown');
+    const storyTypesInput = document.getElementById('story_types');
+    const typesText = document.getElementById('types-text');
+    const typeBadges = typesDropdown ? typesDropdown.querySelectorAll('.type-badge') : [];
+    const defaultTypesText = typesText ? typesText.textContent.trim() : 'Επιλέξτε τύπους';
+
+    const setDropdownState = (open) => {
+        if (!typesTrigger || !typesDropdown) return;
+        typesDropdown.classList.toggle('hidden', !open);
+        typesTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        const icon = typesTrigger.querySelector('i');
+        if (icon) icon.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    };
+
+    const syncSelectedTypes = () => {
+        const selected = Array.from(typeBadges).filter((badge) => badge.classList.contains('selected'));
+        selected.forEach((badge) => badge.setAttribute('aria-selected', 'true'));
+        Array.from(typeBadges).filter((badge) => !badge.classList.contains('selected'))
+            .forEach((badge) => badge.setAttribute('aria-selected', 'false'));
+
+        const selectedValues = selected.map((badge) => badge.getAttribute('data-value'));
+        if (storyTypesInput) storyTypesInput.value = selectedValues.join(', ');
+        if (typesText) {
+            typesText.textContent = selectedValues.length === 0
+                ? defaultTypesText
+                : (selectedValues.length === 1 ? selectedValues[0] : `${selectedValues.length} επιλεγμένοι`);
+        }
+    };
+
+    if (typesTrigger && typesDropdown && typeBadges.length) {
+        setDropdownState(false);
+
+        typeBadges.forEach((badge) => {
+            badge.setAttribute('role', 'option');
+            badge.setAttribute('tabindex', '0');
+            badge.setAttribute('aria-selected', 'false');
+
+            const toggleBadge = (e) => {
+                e.stopPropagation();
+                badge.classList.toggle('selected');
+                syncSelectedTypes();
+            };
+
+            badge.addEventListener('click', toggleBadge);
+            badge.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleBadge(e);
+                }
+            });
+        });
+
+        typesTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setDropdownState(typesDropdown.classList.contains('hidden'));
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!typesTrigger.contains(e.target) && !typesDropdown.contains(e.target)) {
+                setDropdownState(false);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                setDropdownState(false);
+            }
+        });
+
+        syncSelectedTypes();
+    }
+
+    const collaborativeCheckbox = document.getElementById('is_collaborative');
+    const collaboratorsSection = document.getElementById('collaborators-section');
+    const collaboratorsInput = document.getElementById('collaborators');
+
+    if (collaborativeCheckbox && collaboratorsSection) {
+        const syncCollaboratorsVisibility = () => {
+            const show = collaborativeCheckbox.checked;
+            collaboratorsSection.classList.toggle('active', show);
+            collaboratorsSection.hidden = !show;
+            if (!show && collaboratorsInput) collaboratorsInput.value = '';
+        };
+
+        collaborativeCheckbox.addEventListener('change', syncCollaboratorsVisibility);
+        syncCollaboratorsVisibility();
+    }
+
+    const storyForm = document.querySelector('.story-form');
+    if (storyForm) {
+        const inputs = storyForm.querySelectorAll('input, textarea, select');
+        inputs.forEach((input) => {
+            input.removeAttribute('required');
+            if (input.required !== undefined) input.required = false;
+            input.addEventListener('invalid', function(e) {
+                e.preventDefault();
+                this.setCustomValidity('');
+            });
+        });
+
+        storyForm.querySelectorAll('.select-story-form-group')
+            .forEach((group) => group.classList.remove('has-error', 'has-success'));
+
+        storyForm.querySelectorAll('.form-error-message')
+            .forEach((msg) => { msg.style.display = 'none'; });
+
+        storyForm.addEventListener('invalid', function(e) {
+            e.preventDefault();
+        }, true);
+    }
+});
+</script>
+{% endblock %}

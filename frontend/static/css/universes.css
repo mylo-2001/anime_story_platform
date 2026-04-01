@@ -1,0 +1,237 @@
+/* ============================================
+   Universes Page Styles
+   ============================================ */
+
+.universes-container {
+    min-height: calc(100vh - 200px);
+    padding: var(--spacing-2xl);
+    max-width: 1320px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    background: transparent;
+}
+
+/* Dark mode support */
+body.dark .universes-container {
+    background: transparent;
+}
+
+.universes-header {
+    text-align: center;
+    margin-bottom: 40px;
+    color: white;
+}
+
+.universes-header h1 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #ffffff, #e2e8f0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.universes-header p {
+    font-size: 1.2em;
+    margin-bottom: 20px;
+    opacity: 0.9;
+}
+
+.create-btn {
+    display: inline-block;
+}
+/* Style now inherited from global .btn-primary / .btn-premium */
+
+.universes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: var(--spacing-2xl);
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.universe-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.universe-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.universe-header {
+    margin-bottom: 15px;
+}
+
+.universe-header h3 {
+    color: #0f172a !important;
+    font-size: 1.4em;
+    margin: 0 0 5px 0;
+    font-weight: 700;
+}
+
+.universe-creator {
+    color: #475569 !important;
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+.universe-description {
+    margin-bottom: 15px;
+}
+
+.universe-description p {
+    color: #1e293b !important;
+    line-height: 1.6;
+    margin: 0;
+    font-weight: 500;
+}
+
+.universe-lore {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 10px;
+    border-left: 4px solid #0ea5e9;
+}
+
+.universe-lore h4 {
+    color: #0f172a !important;
+    margin: 0 0 8px 0;
+    font-size: 1em;
+    font-weight: 700;
+}
+
+.universe-lore p {
+    color: #1e293b !important;
+    margin: 0;
+    font-size: 0.9em;
+    line-height: 1.5;
+    font-weight: 500;
+}
+
+.universe-stats {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.members-count,
+.stories-count {
+    color: #718096;
+    font-size: 0.9em;
+}
+
+.private-badge {
+    background: #e53e3e;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.8em;
+    font-weight: 600;
+}
+
+.universe-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.view-btn {
+    flex: 1;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+    color: white;
+    text-decoration: none;
+    border-radius: 15px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.view-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    color: white;
+}
+
+.join-btn {
+    flex: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+/* Style now inherited from global .btn-primary / .btn-premium */
+
+.no-universes {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.no-universes-icon {
+    font-size: 4em;
+    margin-bottom: 20px;
+    opacity: 0.6;
+}
+
+.no-universes h3 {
+    color: #4a5568;
+    margin-bottom: 10px;
+    font-size: 1.5em;
+}
+
+.no-universes p {
+    color: #718096;
+    margin-bottom: 20px;
+    font-size: 1.1em;
+}
+
+/* Dark mode support */
+body.dark .universes-container {
+    background: transparent !important;
+}
+
+body.dark .universe-card,
+body.dark .no-universes {
+    background: rgba(15, 23, 42, 0.65) !important;
+    border-color: rgba(14, 165, 233, 0.15);
+    backdrop-filter: blur(12px);
+}
+
+body.dark .universe-header h3,
+body.dark .universe-lore h4,
+body.dark .no-universes h3 {
+    color: var(--color-text-primary);
+}
+
+body.dark .universe-description p,
+body.dark .universe-lore p,
+body.dark .universe-creator,
+body.dark .members-count,
+body.dark .stories-count,
+body.dark .no-universes p {
+    color: var(--color-text-secondary);
+}
+
+body.dark .universe-lore {
+    background: rgba(14, 165, 233, 0.1);
+    border-left-color: var(--color-accent);
+}

@@ -1,0 +1,71 @@
+﻿{% extends "base.html" %}
+{% block title %}Τα Στατιστικά Μου - Anime Stories{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/my_story_stats.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="page-container my-story-stats-container">
+    <div class="hero">
+        <div class="hero-content">
+            <h1>📊 Στατιστικά Ιστοριών Μου</h1>
+            <p>Δείτε τα στατιστικά όλων των ιστοριών σας</p>
+        </div>
+    </div>
+    
+    {% if stories %}
+    <div class="stories-stats-grid">
+        {% for story in stories %}
+        <div class="story-stat-card">
+            <div class="story-stat-header">
+                <h3>{{ story.title }}</h3>
+                {% if story.is_collaborative %}
+                <span class="badge bg-success">Συνεργατική</span>
+                {% endif %}
+            </div>
+            <div class="story-stat-info">
+                <div class="stat-item">
+                    <span class="stat-icon">👁️</span>
+                    <span class="stat-value">{{ story.view_count or 0 }}</span>
+                    <span class="stat-label">Προβολές</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">❤️</span>
+                    <span class="stat-value">{{ story.likes or 0 }}</span>
+                    <span class="stat-label">Likes</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">⭐</span>
+                    <span class="stat-value">{{ "%.1f"|format(story.get_average_rating()) if story.get_average_rating() else 'N/A' }}</span>
+                    <span class="stat-label">Βαθμολογία</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">📚</span>
+                    <span class="stat-value">{{ story.chapters|length if story.chapters else 0 }}</span>
+                    <span class="stat-label">Κεφάλαια</span>
+                </div>
+            </div>
+            <div class="story-stat-actions">
+                <a href="{{ url_for('stories.story_stats', story_id=story.id) }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-chart-bar"></i> Προβολή Στατιστικών
+                </a>
+                <a href="{{ url_for('stories.story_detail', story_id=story.id) }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-eye"></i> Προβολή Ιστορίας
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-stories">
+        <div class="no-stories-icon">📊</div>
+        <h3>Δεν έχετε δημιουργήσει ακόμα ιστορίες</h3>
+        <p>Όταν δημιουργήσετε την πρώτη σας ιστορία, τα στατιστικά της θα εμφανίζονται εδώ.</p>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('stories.new_story') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Δημιουργία Νέας Ιστορίας
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

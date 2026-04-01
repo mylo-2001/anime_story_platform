@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Ακολουθείτε - Anime Stories{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/following.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="following-container">
+    <div class="following-card">
+        <div class="following-header">
+            <h2>👥 Αυτούς που Ακολουθείτε</h2>
+            <p>Διαχειριστείτε τους χρήστες που ακολουθείτε</p>
+            <div class="following-count">
+                <span class="count-number">{{ following|length }}</span>
+                <span class="count-label">Ακολουθείτε</span>
+            </div>
+        </div>
+
+        {% if following %}
+        <div class="following-list">
+            {% for user in following %}
+            <div class="following-item" data-user-id="{{ user.id }}">
+                <div class="following-info">
+                    <div class="following-avatar-container">
+                        <div class="following-avatar">{{ user.username[0]|upper }}</div>
+                        <!-- Online status removed -->
+                    </div>
+                    <div class="following-details">
+                        <h4>{{ user.username }}</h4>
+                        <p>{{ user.stories|length }} ιστορίες</p>
+                        <!-- Online status removed -->
+                    </div>
+                </div>
+                <div class="following-actions">
+                    <a href="{{ url_for('users.profile', username=user.username) }}" class="view-profile-btn">👤 Προφίλ</a>
+                    <button type="button" class="unfollow-btn follow-form" data-username="{{ user.username }}" data-action="unfollow" aria-label="Διακοπή ακολούθησης {{ user.username }}">❌ Διακοπή Ακολούθησης</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-following">
+            <div class="no-following-icon">👤</div>
+            <h4>Δεν ακολουθείτε κανέναν ακόμα</h4>
+            <p>Αναζητήστε χρήστες για να ξεκινήσετε να ακολουθείτε</p>
+            <a href="{{ url_for('search.search') }}" class="search-users-btn">🔍 Αναζήτηση Χρηστών</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

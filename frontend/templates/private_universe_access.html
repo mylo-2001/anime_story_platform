@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ universe.name }} - Ιδιωτικό Σύμπαν{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/universe_detail.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="universe-detail-container">
+    <div class="universe-header">
+        <div class="universe-info">
+            <h1>{{ universe.name }}</h1>
+            <div class="universe-meta">
+                <span class="creator">Δημιουργός: {{ universe.creator.username }}</span>
+                <span class="members-count">Μέλη: {{ universe.members|length }}</span>
+                <span class="stories-count">Ιστορίες: {{ universe.stories|length }}</span>
+                <span class="private-badge">Ιδιωτικό</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="universe-content">
+        <div class="universe-description">
+            <h3>Περιγραφή</h3>
+            <p>{{ universe.description }}</p>
+
+            {% if universe.lore %}
+            <h3>Ιστορία του Σύμπαντος</h3>
+            <div class="universe-lore">
+                <p>{{ universe.lore }}</p>
+            </div>
+            {% endif %}
+
+            {% if universe.rules %}
+            <h3>Κανόνες</h3>
+            <div class="universe-rules">
+                <p>{{ universe.rules }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="universe-members">
+            <h3>Πρόσβαση</h3>
+            <div class="members-list">
+                <div class="member-item">
+                    <div class="member-info">
+                        <strong>Αυτό το σύμπαν είναι ιδιωτικό</strong>
+                        <span class="member-role">Μόνο εγκεκριμένα μέλη μπορούν να δουν και να γράψουν ιστορίες εδώ.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="universe-actions" style="margin-top: 1rem;">
+                {% if current_user.is_authenticated %}
+                    {% if has_pending_request %}
+                    <button class="join-btn" type="button" disabled>Το αίτημα έχει σταλεί</button>
+                    {% else %}
+                    <button id="join-universe-btn" class="join-btn" type="button">Αίτημα Συμμετοχής</button>
+                    {% endif %}
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="join-btn">Σύνδεση για αίτημα πρόσβασης</a>
+                {% endif %}
+                <a href="{{ url_for('universes.universes') }}" class="create-story-btn" style="display:inline-block;text-decoration:none;">Πίσω στα Σύμπαντα</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if current_user.is_authenticated and not has_pending_request %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const joinBtn = document.getElementById('join-universe-btn');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+    if (joinBtn) {
+        joinBtn.addEventListener('click', function() {
+            fetch('/join_universe/{{ universe.id }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert(data.error || 'Σφάλμα κατά την αποστολή αιτήματος');
+                }
+            })
+            .catch(() => alert('Σφάλμα κατά την αποστολή αιτήματος'));
+        });
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

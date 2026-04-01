@@ -1,0 +1,1706 @@
+/* ============================================
+   Modern UI Enhancements
+   Glassmorphism, Animations, Visual Effects
+   ============================================ */
+
+/* ============================================
+   Glassmorphism Effects (Modern Premium)
+   ============================================ */
+.glass-card, .glass-panel {
+    background: var(--color-bg-overlay);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border-radius: var(--radius-lg);
+}
+
+.glass-header {
+    background: var(--color-bg-overlay) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--color-border);
+}
+
+body.dark .glass-card, 
+body.dark .glass-panel {
+    background: rgba(15, 15, 20, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+body.dark .glass-header {
+    background: rgba(10, 10, 15, 0.75) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Enhanced Story Cards with Glassmorphism */
+.story-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-bg-secondary);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: fadeInUp 0.6s ease-out backwards;
+}
+
+.story-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #0ea5e9;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.story-card:hover::before {
+    opacity: 1;
+}
+
+.story-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(14, 165, 233, 0.15);
+}
+
+body.dark .story-card:hover {
+    box-shadow: 0 8px 24px rgba(14, 165, 233, 0.2);
+}
+
+/* ============================================
+   Modern Button Enhancements
+   ============================================ */
+.btn-primary, .action-btn, .btn-premium, .create-btn, .auth-btn, .submit-btn, .join-btn {
+    position: relative;
+    overflow: hidden;
+    background: var(--gradient-button) !important;
+    border: none !important;
+    color: white !important;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+}
+
+.btn-primary:hover, .action-btn:hover, .btn-premium:hover, .create-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 25px rgba(14, 165, 233, 0.4);
+}
+
+/* ============================================
+   Hero Section Enhancements
+   ============================================ */
+.hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--gradient-hero);
+}
+
+/* Dark mode - generic hero: transparent to show matrix background */
+body.dark .hero {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+/* Home hero keeps image in dark mode */
+body.dark .hero.home-hero-merged {
+    background-image: url('/static/images/header.png') !important;
+    background-size: cover !important;
+    background-position: center center !important;
+}
+
+body.dark .hero::before,
+body.dark .hero::after {
+    display: none !important;
+    opacity: 0 !important;
+    content: none !important;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: float 20s infinite linear;
+    opacity: 0.3;
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, 
+        rgba(102, 126, 234, 0.1) 0%, 
+        transparent 50%, 
+        rgba(118, 75, 162, 0.1) 100%);
+    animation: shimmer 3s infinite;
+}
+
+@keyframes float {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    100% { transform: translate(50px, 50px) rotate(360deg); }
+}
+
+@keyframes shimmer {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.6; }
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    animation: fadeInUp 0.8s ease-out;
+}
+
+/* ============================================
+   Enhanced Animations
+   ============================================ */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes glow {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+    }
+    50% {
+        box-shadow: 0 0 40px rgba(102, 126, 234, 0.8);
+    }
+}
+
+/* Staggered animation for cards */
+.story-card:nth-child(1) { animation-delay: 0.1s; }
+.story-card:nth-child(2) { animation-delay: 0.2s; }
+.story-card:nth-child(3) { animation-delay: 0.3s; }
+.story-card:nth-child(4) { animation-delay: 0.4s; }
+.story-card:nth-child(5) { animation-delay: 0.5s; }
+
+/* ============================================
+   Loading States
+   ============================================ */
+.loading-skeleton {
+    background: linear-gradient(90deg, 
+        var(--color-bg-secondary) 0%, 
+        var(--color-bg-tertiary) 50%, 
+        var(--color-bg-secondary) 100%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* ============================================
+   Enhanced Form Inputs
+   ============================================ */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea,
+select {
+    transition: all 0.3s ease;
+    background: var(--color-bg-primary);
+    border: 2px solid var(--color-border);
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
+}
+
+/* Floating label effect */
+.form-group {
+    position: relative;
+}
+
+.form-group label {
+    transition: all 0.3s ease;
+}
+
+input:focus + label,
+textarea:focus + label {
+    color: var(--color-accent);
+    transform: translateY(-2px);
+}
+
+/* ============================================
+   Modern Card Hover Effects
+   ============================================ */
+.card-hover-lift {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-hover-lift:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* ============================================
+   Gradient Text Effects
+   ============================================ */
+.gradient-text {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 700;
+}
+
+body.dark .gradient-text {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ============================================
+   Badge Enhancements
+   ============================================ */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+}
+
+.badge:hover {
+    transform: scale(1.05);
+}
+
+.badge-collaborative {
+    background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+/* ============================================
+   Navigation Enhancements
+   ============================================ */
+.nav-group button.group-label {
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.nav-group button.group-label::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--color-accent);
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+}
+
+.nav-group button.group-label:hover::after {
+    width: 80%;
+}
+
+/* ============================================
+   Profile Avatar Enhancements
+   ============================================ */
+.profile-avatar-tiktok {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.profile-avatar-tiktok::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    padding: 2px;
+    background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.profile-avatar-tiktok:hover::before {
+    opacity: 1;
+}
+
+.profile-avatar-tiktok:hover {
+    transform: scale(1.05);
+}
+
+/* ============================================
+   Stats Counter Animation
+   ============================================ */
+.stat-number {
+    transition: all 0.3s ease;
+}
+
+.stat:hover .stat-number {
+    transform: scale(1.1);
+    color: var(--color-accent);
+}
+
+/* ============================================
+   Smooth Scroll
+   ============================================ */
+html {
+    scroll-behavior: smooth;
+}
+
+/* ============================================
+   Focus Visible Enhancements
+   ============================================ */
+*:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+/* ============================================
+   Page Transitions
+   ============================================ */
+.page-container {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+/* ============================================
+   Responsive Enhancements
+   ============================================ */
+@media (max-width: 768px) {
+    .story-card:hover {
+        transform: translateY(-2px) scale(1);
+    }
+    
+    .btn-primary:hover, .action-btn:hover {
+        transform: translateY(-2px) scale(1.02);
+    }
+}
+
+/* ============================================
+   Dark Mode Specific Enhancements
+   ============================================ */
+body.dark .story-card {
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    border-color: rgba(14, 165, 233, 0.4);
+}
+
+body.dark .hero {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(14, 165, 233, 0.3);
+    backdrop-filter: blur(8px);
+}
+
+/* ============================================
+   Utility Classes
+   ============================================ */
+.animate-fade-in {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.animate-slide-in {
+    animation: slideInRight 0.6s ease-out;
+}
+
+.animate-pulse {
+    animation: pulse 2s infinite;
+}
+
+.shadow-glow {
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+}
+
+.shadow-glow:hover {
+    animation: glow 2s infinite;
+}
+
+/* ============================================
+   Particle Effects for Hero
+   ============================================ */
+.hero-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    animation: particleFloat 15s infinite ease-in-out;
+}
+
+.particle:nth-child(1) { left: 10%; animation-delay: 0s; }
+.particle:nth-child(2) { left: 20%; animation-delay: 1s; }
+.particle:nth-child(3) { left: 30%; animation-delay: 2s; }
+.particle:nth-child(4) { left: 40%; animation-delay: 3s; }
+.particle:nth-child(5) { left: 50%; animation-delay: 4s; }
+.particle:nth-child(6) { left: 60%; animation-delay: 5s; }
+.particle:nth-child(7) { left: 70%; animation-delay: 6s; }
+.particle:nth-child(8) { left: 80%; animation-delay: 7s; }
+.particle:nth-child(9) { left: 90%; animation-delay: 8s; }
+
+@keyframes particleFloat {
+    0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    90% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-100vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* ============================================
+   3D Card Transforms
+   ============================================ */
+.card-3d {
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease;
+}
+
+.card-3d:hover {
+    transform: rotateY(5deg) rotateX(5deg) translateY(-10px);
+}
+
+/* ============================================
+   Custom Scrollbar
+   ============================================ */
+::-webkit-scrollbar {
+    width: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+    border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+}
+
+body.dark ::-webkit-scrollbar-track {
+    background: var(--color-bg-primary);
+}
+
+body.dark ::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+}
+
+/* ============================================
+   Toast Notifications with Premium Animations
+   ============================================ */
+.toast-container {
+    position: fixed !important;
+    bottom: 30px;
+    right: 30px;
+    z-index: var(--z-toast, 1060);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 25px;
+    background: var(--color-bg-overlay);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    max-width: 400px;
+    min-width: 300px;
+    position: relative;
+    overflow: hidden;
+    pointer-events: auto;
+    animation: toastSlideIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+.toast.hiding {
+    animation: toastSlideOut 0.4s ease-in forwards;
+}
+
+.toast-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.toast-content {
+    flex-grow: 1;
+    font-weight: 500;
+    color: var(--color-text-primary);
+}
+
+.toast-close {
+    background: transparent;
+    border: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 0;
+    transition: color 0.2s;
+}
+
+.toast-close:hover {
+    color: var(--color-text-primary);
+}
+
+.toast-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    background: var(--color-accent);
+    animation: toastProgress linear forwards;
+}
+
+@keyframes toastSlideIn {
+    from {
+        transform: translateX(120%) scale(0.9);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes toastSlideOut {
+    from {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(120%) scale(0.9);
+        opacity: 0;
+    }
+}
+
+@keyframes toastProgress {
+    from { width: 100%; }
+    to { width: 0%; }
+}
+
+.toast.success .toast-icon { color: var(--color-success); }
+.toast.success .toast-progress { background: var(--color-success); }
+.toast.success { border-left: 4px solid var(--color-success); }
+
+.toast.error .toast-icon { color: var(--color-error); }
+.toast.error .toast-progress { background: var(--color-error); }
+.toast.error { border-left: 4px solid var(--color-error); }
+
+.toast.info .toast-icon { color: var(--color-info); }
+.toast.info .toast-progress { background: var(--color-info); }
+.toast.info { border-left: 4px solid var(--color-info); }
+
+
+/* ============================================
+   Parallax Effect
+   ============================================ */
+.parallax {
+    transform: translateZ(0);
+    will-change: transform;
+}
+
+/* ============================================
+   Shimmer Effect for Loading
+   ============================================ */
+.shimmer {
+    background: linear-gradient(
+        90deg,
+        var(--color-bg-secondary) 0%,
+        var(--color-bg-tertiary) 50%,
+        var(--color-bg-secondary) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmerSlide 1.5s infinite;
+}
+
+@keyframes shimmerSlide {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* ============================================
+   Magnetic Hover Effect
+   ============================================ */
+.magnetic {
+    transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.magnetic:hover {
+    transform: scale(1.05);
+}
+
+/* ============================================
+   Gradient Border Animation
+   ============================================ */
+.gradient-border {
+    position: relative;
+    background: var(--color-bg-secondary);
+    border-radius: var(--radius-lg);
+    padding: 2px;
+}
+
+.gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+    padding: 2px;
+    background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: gradientRotate 3s linear infinite;
+}
+
+@keyframes gradientRotate {
+    0% { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(360deg); }
+}
+
+/* ============================================
+   Text Reveal Animation
+   ============================================ */
+.text-reveal {
+    overflow: hidden;
+}
+
+.text-reveal span {
+    display: inline-block;
+    animation: textReveal 0.6s ease-out forwards;
+    opacity: 0;
+    transform: translateY(100%);
+}
+
+.text-reveal span:nth-child(1) { animation-delay: 0.1s; }
+.text-reveal span:nth-child(2) { animation-delay: 0.2s; }
+.text-reveal span:nth-child(3) { animation-delay: 0.3s; }
+.text-reveal span:nth-child(4) { animation-delay: 0.4s; }
+.text-reveal span:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes textReveal {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================
+   Ripple Effect on Click
+   ============================================ */
+.ripple {
+    position: relative;
+    overflow: hidden;
+}
+
+.ripple::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.ripple:active::after {
+    width: 300px;
+    height: 300px;
+}
+
+/* ============================================
+   Floating Animation
+   ============================================ */
+.float {
+    animation: floatUpDown 3s ease-in-out infinite;
+}
+
+@keyframes floatUpDown {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+/* ============================================
+   Neon Glow Effect
+   ============================================ */
+.neon {
+    text-shadow:
+        0 0 5px var(--color-accent),
+        0 0 10px var(--color-accent),
+        0 0 15px var(--color-accent),
+        0 0 20px var(--color-accent);
+    animation: neonPulse 2s ease-in-out infinite;
+}
+
+@keyframes neonPulse {
+    0%, 100% {
+        text-shadow:
+            0 0 5px var(--color-accent),
+            0 0 10px var(--color-accent),
+            0 0 15px var(--color-accent),
+            0 0 20px var(--color-accent);
+    }
+    50% {
+        text-shadow:
+            0 0 10px var(--color-accent),
+            0 0 20px var(--color-accent),
+            0 0 30px var(--color-accent),
+            0 0 40px var(--color-accent);
+    }
+}
+
+/* ============================================
+   Image Hover Zoom
+   ============================================ */
+.image-zoom {
+    overflow: hidden;
+}
+
+.image-zoom img {
+    transition: transform 0.5s ease;
+}
+
+.image-zoom:hover img {
+    transform: scale(1.1);
+}
+
+/* ============================================
+   Progress Bar Animation
+   ============================================ */
+.progress-bar {
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: progressShine 2s infinite;
+}
+
+@keyframes progressShine {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+/* ============================================
+   Advanced Card Effects
+   ============================================ */
+.story-card,
+.universe-card,
+.content-item {
+    position: relative;
+    overflow: hidden;
+}
+
+.story-card::after,
+.universe-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.story-card:hover::after,
+.universe-card:hover::after {
+    opacity: 1;
+}
+
+/* ============================================
+   Advanced Typography Effects
+   ============================================ */
+h1, h2, h3 {
+    position: relative;
+}
+
+h1::before,
+h2::before,
+h3::before {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 100%);
+    transition: width 0.5s ease;
+}
+
+h1:hover::before,
+h2:hover::before,
+h3:hover::before {
+    width: 100%;
+}
+
+/* ============================================
+   Advanced Button Effects
+   ============================================ */
+.btn-primary,
+.action-btn,
+.submit-btn,
+.auth-btn {
+    position: relative;
+    z-index: 1;
+}
+
+.btn-primary::after,
+.action-btn::after,
+.submit-btn::after,
+.auth-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+    z-index: -1;
+}
+
+.btn-primary:active::after,
+.action-btn:active::after,
+.submit-btn:active::after,
+.auth-btn:active::after {
+    width: 300px;
+    height: 300px;
+}
+
+/* ============================================
+   Advanced Form Input Effects
+   ============================================ */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea,
+select {
+    position: relative;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+textarea:focus,
+select:focus {
+    animation: inputFocus 0.3s ease;
+}
+
+@keyframes inputFocus {
+    0% {
+        box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.4);
+    }
+    100% {
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+}
+
+/* ============================================
+   Advanced Navigation Effects
+   ============================================ */
+.nav-desktop a,
+.top-nav a {
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-desktop a::before,
+.top-nav a::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 100%);
+    transition: width 0.3s ease;
+}
+
+.nav-desktop a:hover::before,
+.top-nav a:hover::before {
+    width: 100%;
+}
+
+/* ============================================
+   Advanced Dropdown Effects
+   ============================================ */
+.dropdown {
+    animation: dropdownSlide 0.3s ease-out;
+    transform-origin: top;
+}
+
+@keyframes dropdownSlide {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.dropdown a {
+    position: relative;
+    overflow: hidden;
+}
+
+.dropdown a::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    transition: width 0.3s ease;
+}
+
+.dropdown a:hover::before {
+    width: 100%;
+}
+
+/* ============================================
+   Advanced Badge Effects
+   ============================================ */
+.badge,
+.type-badge {
+    position: relative;
+    overflow: hidden;
+}
+
+.badge::before,
+.type-badge::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.4s, height 0.4s;
+}
+
+.badge:hover::before,
+.type-badge:hover::before {
+    width: 200px;
+    height: 200px;
+}
+
+/* ============================================
+   Advanced Icon Effects
+   ============================================ */
+i[class*="fa-"] {
+    transition: all 0.3s ease;
+}
+
+.btn-primary i[class*="fa-"],
+.action-btn i[class*="fa-"] {
+    transition: transform 0.3s ease;
+}
+
+.btn-primary:hover i[class*="fa-"],
+.action-btn:hover i[class*="fa-"] {
+    transform: scale(1.2) rotate(5deg);
+}
+
+/* ============================================
+   Advanced Link Effects
+   ============================================ */
+a:not(.btn):not(.action-btn) {
+    position: relative;
+    transition: color 0.3s ease;
+}
+
+a:not(.btn):not(.action-btn)::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 100%);
+    transition: width 0.3s ease;
+}
+
+a:not(.btn):not(.action-btn):hover::after {
+    width: 100%;
+}
+
+/* ============================================
+   Advanced Select/Dropdown Effects
+   ============================================ */
+select,
+.custom-select-trigger {
+    position: relative;
+    cursor: pointer;
+}
+
+select:hover,
+.custom-select-trigger:hover {
+    border-color: var(--color-accent);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+}
+
+/* ============================================
+   Advanced Loading States
+   ============================================ */
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(102, 126, 234, 0.3);
+    border-top-color: #0ea5e9;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ============================================
+   Advanced Shadow Effects
+   ============================================ */
+.shadow-modern {
+    box-shadow: 
+        0 4px 6px rgba(0, 0, 0, 0.07),
+        0 10px 15px rgba(0, 0, 0, 0.1),
+        0 20px 25px rgba(102, 126, 234, 0.1);
+}
+
+.shadow-modern:hover {
+    box-shadow: 
+        0 10px 15px rgba(0, 0, 0, 0.1),
+        0 20px 25px rgba(0, 0, 0, 0.15),
+        0 30px 35px rgba(102, 126, 234, 0.2);
+    transform: translateY(-5px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================
+   Advanced Grid Effects
+   ============================================ */
+.content-grid,
+.stories-section {
+    perspective: 1000px;
+}
+
+.content-item {
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease;
+}
+
+.content-item:hover {
+    transform: translateY(-8px) rotateX(2deg);
+}
+
+/* ============================================
+   Advanced Image Effects
+   ============================================ */
+img {
+    transition: transform 0.5s ease, filter 0.3s ease;
+}
+
+img:hover {
+    transform: scale(1.05);
+    filter: brightness(1.1) contrast(1.05);
+}
+
+/* ============================================
+   Advanced Text Selection
+   ============================================ */
+::selection {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
+    color: var(--color-text-primary);
+}
+
+::-moz-selection {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
+    color: var(--color-text-primary);
+}
+
+/* ============================================
+   Advanced Container Effects
+   ============================================ */
+.page-container,
+.container {
+    position: relative;
+}
+
+.page-container::before,
+.container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.3), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.page-container:hover::before,
+.container:hover::before {
+    opacity: 1;
+}
+
+/* ============================================
+   Advanced Alert/Notification Effects
+   ============================================ */
+.alert {
+    position: relative;
+    overflow: hidden;
+}
+
+.alert::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: currentColor;
+    animation: alertPulse 2s infinite;
+}
+
+@keyframes alertPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* ============================================
+   Advanced Table Effects
+   ============================================ */
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+table tr {
+    transition: all 0.3s ease;
+}
+
+table tr:hover {
+    background: rgba(102, 126, 234, 0.05);
+    transform: scale(1.01);
+}
+
+table td,
+table th {
+    transition: all 0.3s ease;
+}
+
+/* ============================================
+   Advanced List Effects
+   ============================================ */
+ul li,
+ol li {
+    position: relative;
+    padding-left: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+ul li::before,
+ol li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--color-accent);
+    transition: transform 0.3s ease;
+}
+
+ul li:hover::before,
+ol li:hover::before {
+    transform: translateX(5px);
+}
+
+ul li:hover,
+ol li:hover {
+    transform: translateX(5px);
+    color: var(--color-accent);
+}
+
+/* ============================================
+   Advanced Checkbox/Radio Effects
+   ============================================ */
+input[type="checkbox"],
+input[type="radio"] {
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+input[type="checkbox"]:hover,
+input[type="radio"]:hover {
+    transform: scale(1.1);
+}
+
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+    animation: checkPulse 0.3s ease;
+}
+
+@keyframes checkPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+/* ============================================
+   Advanced Modal/Overlay Effects
+   ============================================ */
+.modal,
+.overlay {
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    animation: modalSlideUp 0.3s ease;
+}
+
+@keyframes modalSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(50px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ============================================
+   Advanced Search Effects
+   ============================================ */
+.search-form {
+    position: relative;
+}
+
+.search-form::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 100%);
+    transform: translateX(-50%);
+    transition: width 0.3s ease;
+}
+
+.search-form:focus-within::after {
+    width: 80%;
+}
+
+/* ============================================
+   Advanced Avatar Effects
+   ============================================ */
+.avatar,
+.profile-avatar-tiktok {
+    position: relative;
+    overflow: hidden;
+}
+
+.avatar::after,
+.profile-avatar-tiktok::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    padding: 2px;
+    background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.avatar:hover::after,
+.profile-avatar-tiktok:hover::after {
+    opacity: 1;
+    animation: avatarRotate 3s linear infinite;
+}
+
+@keyframes avatarRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* ============================================
+   Advanced Stats Counter
+   ============================================ */
+.stat-number {
+    display: inline-block;
+    transition: all 0.3s ease;
+}
+
+.stat:hover .stat-number {
+    animation: numberBounce 0.5s ease;
+}
+
+@keyframes numberBounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+/* ============================================
+   Advanced Tabs Effects
+   ============================================ */
+.tab-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.tab-btn::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 100%);
+    transform: translateX(-50%);
+    transition: width 0.3s ease;
+}
+
+.tab-btn:hover::before {
+    width: 80%;
+}
+
+.tab-btn.active::before {
+    width: 100%;
+}
+
+/* ============================================
+   Advanced Rating Stars
+   ============================================ */
+.rating-star {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.rating-star:hover {
+    transform: scale(1.2) rotate(15deg);
+    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.8));
+}
+
+.rating-star.active {
+    animation: starPulse 0.5s ease;
+}
+
+@keyframes starPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+}
+
+/* ============================================
+   Advanced Pagination
+   ============================================ */
+.pagination a,
+.pagination button {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.pagination a::before,
+.pagination button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(102, 126, 234, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.4s, height 0.4s;
+}
+
+.pagination a:hover::before,
+.pagination button:hover::before {
+    width: 100%;
+    height: 100%;
+}
+
+.pagination .active {
+    background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+/* ============================================
+   Advanced Breadcrumb
+   ============================================ */
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.breadcrumb-item {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.breadcrumb-item::after {
+    content: '›';
+    margin-left: 0.5rem;
+    color: var(--color-text-muted);
+}
+
+.breadcrumb-item:last-child::after {
+    display: none;
+}
+
+.breadcrumb-item:hover {
+    transform: translateX(3px);
+    color: var(--color-accent);
+}
+
+/* ============================================
+   Advanced Tooltip
+   ============================================ */
+.tooltip {
+    position: relative;
+}
+
+.tooltip-text {
+    animation: tooltipFadeIn 0.3s ease;
+}
+
+@keyframes tooltipFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================
+   Advanced Code Blocks
+   ============================================ */
+code,
+pre {
+    position: relative;
+    overflow: hidden;
+}
+
+code::before,
+pre::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+    animation: codeShine 3s infinite;
+}
+
+@keyframes codeShine {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+/* ============================================
+   Advanced Progress Bar
+   ============================================ */
+.progress-bar,
+.xp-bar {
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-bar::before,
+.xp-bar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: progressShine 2s infinite;
+}
+
+/* ============================================
+   Advanced Card Grid Masonry Effect
+   ============================================ */
+.stories-section,
+.content-grid {
+    display: grid;
+    gap: var(--spacing-lg);
+}
+
+.story-card:nth-child(odd) {
+    animation-delay: 0.1s;
+}
+
+.story-card:nth-child(even) {
+    animation-delay: 0.2s;
+}
+
+/* ============================================
+   Advanced Empty State
+   ============================================ */
+.no-stories,
+.no-content {
+    position: relative;
+    padding: 3rem;
+}
+
+.no-stories-icon,
+.no-content-icon {
+    animation: floatUpDown 3s ease-in-out infinite;
+    filter: drop-shadow(0 10px 20px rgba(102, 126, 234, 0.3));
+}
+
+/* ============================================
+   Advanced Filter/Sort Effects
+   ============================================ */
+.filters select,
+.form-control {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.filters select:hover,
+.form-control:hover {
+    border-color: var(--color-accent);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+}
+
+.filters select:focus,
+.form-control:focus {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+}
+
+/* Dark mode transitions - applied to theme-aware elements only (avoid body *) */
+
+/* ============================================
+   Advanced Responsive Enhancements
+   ============================================ */
+@media (max-width: 768px) {
+    .story-card:hover,
+    .universe-card:hover {
+        transform: translateY(-2px) scale(1);
+    }
+    
+    h1::before,
+    h2::before,
+    h3::before {
+        display: none;
+    }
+}
+
+/* ============================================
+   Advanced Accessibility
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

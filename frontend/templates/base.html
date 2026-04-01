@@ -1,0 +1,1133 @@
+{% set asset_v = range(1, 100000) | random %}
+<!DOCTYPE html>
+<html lang="el" spellcheck="true" class="{% if request.endpoint == 'index' and not current_user.is_authenticated %}home-landing{% endif %}" style="--header-bg-url: url('{{ url_for('static', filename='images/header.png') }}'); --footer-bg-url: url('{{ url_for('static', filename='images/footer.png') }}');">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <meta name="description" content="{% block meta_description %}Δημιουργήστε και ανακαλύψτε πρωτότυπες anime ιστορίες. Πλατφόρμα για συγγραφείς και αναγνώστες anime stories.{% endblock %}" />
+    <meta name="keywords" content="{% block meta_keywords %}anime, stories, ιστορίες, AI, generative AI, συνεργατικές ιστορίες, σύμπαντα{% endblock %}" />
+    <meta name="author" content="Βασίλης Μυλωνάς" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{% block og_title %}Anime Stories - Πλατφόρμα Δημιουργιών Ιστοριών{% endblock %}" />
+    <meta property="og:description" content="{% block og_description %}Δημιουργήστε και ανακαλύψτε πρωτότυπες anime ιστορίες με AI υποβοήθηση{% endblock %}" />
+    <meta property="og:site_name" content="Anime Stories" />
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:description" content="{% block twitter_description %}Δημιουργήστε και ανακαλύψτε πρωτότυπες anime ιστορίες{% endblock %}" />
+    <title>{% block title %}Anime Stories{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon" />
+    
+    <!-- Preload critical resources -->
+    <link rel="preload" href="{{ url_for('static', filename='css/modules/reset.css') }}?v={{ asset_v }}" as="style" />
+    <link rel="preload" href="{{ url_for('static', filename='css/modules/variables.css') }}?v={{ asset_v }}" as="style" />
+    
+    <!-- Professional Typography (Google Fonts: Outfit & Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" 
+          integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" 
+          crossorigin="anonymous" 
+          referrerpolicy="no-referrer" />
+    
+    <!-- Apply theme immediately to prevent flash - localStorage has ABSOLUTE priority -->
+    <script>
+        (function() {
+            // Helper function to sync theme to server (defined outside try-catch for scope)
+            function syncThemeToServer(theme) {
+                try {
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                    if (csrfToken) {
+                        fetch('/toggle_theme', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': csrfToken
+                            },
+                            body: JSON.stringify({ theme: theme }),
+                            credentials: 'same-origin'
+                        }).catch(() => {
+                            // Silently fail - localStorage is the source of truth
+                        });
+                    }
+                } catch(e) {
+                    // Ignore sync errors
+                }
+            }
+
+            function applyTheme(theme) {
+                document.documentElement.classList.remove('dark', 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.classList.add(theme);
+
+                function applyBodyTheme() {
+                    if (!document.body) {
+                        return;
+                    }
+                    document.body.classList.remove('dark', 'light');
+                    document.body.className = theme;
+                }
+
+                if (document.body) {
+                    applyBodyTheme();
+                } else {
+                    document.addEventListener('DOMContentLoaded', applyBodyTheme);
+                }
+            }
+            
+            // Get theme from localStorage FIRST (absolute priority)
+            let savedTheme = null;
+            try {
+                savedTheme = localStorage.getItem('theme');
+            } catch(e) {
+                // localStorage not available
+            }
+            
+            // Validate and use localStorage theme
+            if (savedTheme && (savedTheme === 'dark' || savedTheme === 'light')) {
+                // localStorage has valid theme - USE IT (ignore session completely)
+                // Apply theme IMMEDIATELY before anything else loads
+                applyTheme(savedTheme);
+                
+                // Sync session in background (non-blocking, non-critical)
+                const sessionTheme = '{{ session.get("theme", "light") }}';
+                if (savedTheme !== sessionTheme) {
+                    // Wait for DOM to get CSRF token, then sync
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', function() {
+                            syncThemeToServer(savedTheme);
+                        });
+                    } else {
+                        syncThemeToServer(savedTheme);
+                    }
+                }
+                
+                // Update button icon when DOM is ready
+                function updateButtonIcon() {
+                    const toggleBtn = document.getElementById('theme-toggle');
+                    if (toggleBtn) {
+                        let icon = toggleBtn.querySelector('i');
+                        if (!icon) {
+                            icon = document.createElement('i');
+                            toggleBtn.appendChild(icon);
+                        }
+                        icon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                    }
+                }
+                
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', updateButtonIcon);
+                } else {
+                    updateButtonIcon();
+                }
+            } else {
+                // No valid localStorage - fallback to session or default
+                try {
+                    const sessionTheme = '{{ session.get("theme", "light") }}';
+                    savedTheme = (sessionTheme === 'dark' || sessionTheme === 'light') ? sessionTheme : 'light';
+                    // Save to localStorage for next time
+                    localStorage.setItem('theme', savedTheme);
+                    
+                    // Apply theme
+                    applyTheme(savedTheme);
+                    
+                    // Update button icon
+                    function updateButtonIcon() {
+                        const toggleBtn = document.getElementById('theme-toggle');
+                        if (toggleBtn) {
+                            let icon = toggleBtn.querySelector('i');
+                            if (!icon) {
+                                icon = document.createElement('i');
+                                toggleBtn.appendChild(icon);
+                            }
+                            icon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                        }
+                    }
+                    
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', updateButtonIcon);
+                    } else {
+                        updateButtonIcon();
+                    }
+                } catch(e) {
+                    // Final fallback
+                    applyTheme('light');
+                }
+            }
+        })();
+    </script>
+    
+    
+    <!-- CSS Modules - Organized and Modular -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modules/reset.css') }}?v={{ asset_v }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modules/variables.css') }}?v={{ asset_v }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modules/base.css') }}?v={{ asset_v }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modules/components.css') }}?v={{ asset_v }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modules/layout.css') }}?v={{ asset_v }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modules/profile.css') }}?v={{ asset_v }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modules/animations.css') }}?v={{ asset_v }}" />
+    <!-- Modern UI Enhancements -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-enhancements.css') }}?v={{ asset_v }}" />
+    <!-- Footer -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}?v={{ asset_v }}" />
+    <!-- Loading States -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/loading-states.css') }}?v={{ asset_v }}" />
+    <!-- Validation Feedback -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/validation-feedback.css') }}?v={{ asset_v }}" />
+    <!-- Accessibility -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/accessibility.css') }}?v={{ asset_v }}" />
+    <!-- Performance Optimizations -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/performance.css') }}?v={{ asset_v }}" />
+    {% block additional_css %}{% endblock %}
+</head>
+<body>
+    <!-- Animated Glassy Background (Aurora / Fluid Waves) -->
+    <div class="aurora-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+    </div>
+    
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Flash Messages Data -->
+    <div id="flash-messages-data" style="display: none;" aria-hidden="true"
+         data-messages='{{ get_flashed_messages(with_categories=true) | tojson | safe }}'>
+    </div>
+
+    <a href="#main-content" class="skip-link">Μετάβαση στο κύριο περιεχόμενο</a>
+    <header class="header glass-header">
+        <div class="container header-container glass-panel">
+            <div class="header-left">
+                <h1 class="logo">
+                    <a href="{{ url_for('main.index') }}">Anime Stories</a>
+                </h1>
+            </div>
+
+            <button
+                class="nav-hamburger"
+                type="button"
+                aria-label="Άνοιγμα μενού πλοήγησης"
+                aria-expanded="false"
+                aria-controls="nav-mobile-panel"
+                id="nav-hamburger-btn"
+            >
+                <span class="hamburger-icon" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+            <nav class="nav-desktop" role="navigation" aria-label="Desktop Navigation">
+                <div class="nav-container">
+                    <div class="nav-group">
+                        <button
+                            class="group-label"
+                            aria-expanded="false"
+                            aria-controls="dropdown-creation"
+                            aria-haspopup="true"
+                            id="btn-creation"
+                        >
+                            <i class="fas fa-rocket"></i> Δημιουργία
+                        </button>
+                        <div class="dropdown" id="dropdown-creation" role="menu" aria-label="Δημιουργία">
+                            <a href="{{ url_for('main.index') }}" role="menuitem">
+                                <i class="fas fa-home"></i> Αρχική
+                            </a>
+                            {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('stories.select_story_options') }}" role="menuitem">
+                                <i class="fas fa-plus"></i> Νέα Ιστορία
+                            </a>
+                            <a href="{{ url_for('main.collaborative_stories') }}" role="menuitem">
+                                <i class="fas fa-users"></i> Συνεργατικές Ιστορίες
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="nav-group">
+                        <button
+                            class="group-label"
+                            aria-expanded="false"
+                            aria-controls="dropdown-exploration"
+                            aria-haspopup="true"
+                            id="btn-exploration"
+                        >
+                            <i class="fas fa-star"></i> Εξερεύνηση
+                        </button>
+                        <div class="dropdown" id="dropdown-exploration" role="menu" aria-label="Εξερεύνηση">
+                            <a href="{{ url_for('main.explore') }}" role="menuitem">
+                                <i class="fas fa-compass"></i> Εξερεύνηση
+                            </a>
+                            <a href="{{ url_for('universes.universes') }}" role="menuitem">
+                                <i class="fas fa-globe"></i> Σύμπαντα
+                            </a>
+                            <a href="{{ url_for('main.stories') }}" role="menuitem">
+                                <i class="fas fa-book"></i> Όλες οι Ιστορίες
+                            </a>
+                        </div>
+                    </div>
+                    <div class="nav-group">
+                        <button
+                            class="group-label"
+                            aria-expanded="false"
+                            aria-controls="dropdown-community"
+                            aria-haspopup="true"
+                            id="btn-community"
+                        >
+                            <i class="fas fa-users"></i> Κοινότητα
+                        </button>
+                        <div class="dropdown" id="dropdown-community" role="menu" aria-label="Κοινότητα">
+                            {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('search.search') }}" role="menuitem">
+                                <i class="fas fa-search"></i> Αναζήτηση
+                            </a>
+                            <a href="{{ url_for('notifications.notifications') }}" role="menuitem">
+                                <i class="fas fa-bell"></i> Ειδοποιήσεις
+                            </a>
+                            <!-- Removed leaderboard link as per user request -->
+                            <a href="{{ url_for('users.my_story_stats') }}" role="menuitem">
+                                <i class="fas fa-chart-bar"></i> Στατιστικά Ιστοριών
+                            </a>
+                            <a href="{{ url_for('auth.logout') }}" role="menuitem">
+                                <i class="fas fa-sign-out-alt"></i> Αποσύνδεση
+                            </a>
+                            <a href="{{ url_for('users.profile', username=current_user.username) }}" role="menuitem">
+                                <i class="fas fa-user"></i> Προφίλ
+                            </a>
+                            {% else %}
+                            <a href="{{ url_for('auth.login') }}" role="menuitem">
+                                <i class="fas fa-sign-in-alt"></i> Σύνδεση
+                            </a>
+                            <a href="{{ url_for('auth.register') }}" role="menuitem">
+                                <i class="fas fa-user-plus"></i> Εγγραφή
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="header-actions">
+                <button
+                    class="theme-toggle"
+                    id="theme-toggle"
+                    title="Toggle Theme"
+                    aria-label="Εναλλαγή Θέματος"
+                >
+                    <i></i>
+                </button>
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- Mobile nav overlay (outside header for full viewport) -->
+    <div class="nav-mobile-overlay" id="nav-mobile-overlay" aria-hidden="true"></div>
+    <nav class="nav-mobile-panel" id="nav-mobile-panel" role="navigation" aria-label="Mobile Navigation" aria-hidden="true">
+        <div class="nav-mobile-header">
+            <span class="nav-mobile-title">Μενού</span>
+            <button type="button" class="nav-mobile-close" id="nav-mobile-close-btn" aria-label="Κλείσιμο μενού">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="nav-mobile-group">
+            <button type="button" class="nav-mobile-toggle" aria-expanded="true" aria-controls="nav-mobile-section-creation">
+                <span>Δημιουργία</span>
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="nav-mobile-links" id="nav-mobile-section-creation">
+                <a href="{{ url_for('main.index') }}"><i class="fas fa-home"></i> Αρχική</a>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('stories.select_story_options') }}"><i class="fas fa-plus"></i> Νέα Ιστορία</a>
+                <a href="{{ url_for('main.collaborative_stories') }}"><i class="fas fa-users"></i> Συνεργατικές Ιστορίες</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="nav-mobile-group">
+            <button type="button" class="nav-mobile-toggle" aria-expanded="false" aria-controls="nav-mobile-section-exploration">
+                <span>Εξερεύνηση</span>
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="nav-mobile-links" id="nav-mobile-section-exploration" hidden>
+                <a href="{{ url_for('main.explore') }}"><i class="fas fa-compass"></i> Εξερεύνηση</a>
+                <a href="{{ url_for('universes.universes') }}"><i class="fas fa-globe"></i> Σύμπαντα</a>
+                <a href="{{ url_for('main.stories') }}"><i class="fas fa-book"></i> Όλες οι Ιστορίες</a>
+            </div>
+        </div>
+
+        <div class="nav-mobile-group">
+            <button type="button" class="nav-mobile-toggle" aria-expanded="false" aria-controls="nav-mobile-section-community">
+                <span>Κοινότητα</span>
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="nav-mobile-links" id="nav-mobile-section-community" hidden>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('search.search') }}"><i class="fas fa-search"></i> Αναζήτηση</a>
+                <a href="{{ url_for('notifications.notifications') }}"><i class="fas fa-bell"></i> Ειδοποιήσεις</a>
+                <a href="{{ url_for('users.my_story_stats') }}"><i class="fas fa-chart-bar"></i> Στατιστικά Ιστοριών</a>
+                <a href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> Αποσύνδεση</a>
+                <a href="{{ url_for('users.profile', username=current_user.username) }}"><i class="fas fa-user"></i> Προφίλ</a>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}"><i class="fas fa-sign-in-alt"></i> Σύνδεση</a>
+                <a href="{{ url_for('auth.register') }}"><i class="fas fa-user-plus"></i> Εγγραφή</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    <main id="main-content" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="footer-content">
+            <div class="footer-container">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-book-open"></i>
+                        <a href="{{ url_for('main.index') }}">Anime Stories</a>
+                    </div>
+                    <p class="footer-tagline">
+                        Δημιουργήστε και ανακαλύψτε πρωτότυπες anime ιστορίες. 
+                        Πλατφόρμα για συγγραφείς και αναγνώστες anime stories.
+                    </p>
+                    <div class="footer-contact">
+                        <i class="fas fa-envelope"></i>
+                        <span>anime.stories@gmail.com</span>
+                    </div>
+                </div>
+
+                <div class="footer-section footer-section--center">
+                    <h3>
+                        <i class="fas fa-share-alt"></i>
+                        Ακόλουθήσε μας
+                    </h3>
+                    <div class="footer-social">
+                        <a href="#" class="social-icon" aria-label="YouTube" title="YouTube">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                        <a href="#" class="social-icon" aria-label="LinkedIn" title="LinkedIn">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="social-icon" aria-label="TikTok" title="TikTok">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                        <a href="#" class="social-icon" aria-label="Instagram" title="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="social-icon" aria-label="Discord" title="Discord">
+                            <i class="fab fa-discord"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-section footer-section--right">
+                    <h3>
+                        <i class="fas fa-link"></i>
+                        Γρήγοροι Σύνδεσμοι
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('main.index') }}"><i class="fas fa-home"></i> Αρχική</a></li>
+                        <li><a href="{{ url_for('main.explore') }}"><i class="fas fa-compass"></i> Εξερεύνηση</a></li>
+                        <li><a href="{{ url_for('universes.universes') }}"><i class="fas fa-globe"></i> Σύμπαντα</a></li>
+                        <li><a href="{{ url_for('main.stories') }}"><i class="fas fa-book"></i> Όλες οι Ιστορίες</a></li>
+                        {% if current_user.is_authenticated %}
+                        <li><a href="{{ url_for('users.profile', username=current_user.username) }}"><i class="fas fa-user"></i> Προφίλ</a></li>
+                        <li><a href="{{ url_for('notifications.notifications') }}"><i class="fas fa-bell"></i> Ειδοποιήσεις</a></li>
+                        {% else %}
+                        <li><a href="{{ url_for('auth.login') }}"><i class="fas fa-sign-in-alt"></i> Σύνδεση</a></li>
+                        <li><a href="{{ url_for('auth.register') }}"><i class="fas fa-user-plus"></i> Εγγραφή</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-divider"></div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025-2026 Anime Stories. Με επιφύλαξη παντός δικαιώματος.</p>
+                <p>Anime Stories site by <strong>Βασίλης Μυλωνάς</strong></p>
+                <p>Hosted By Anime Stories Platform</p>
+                <button type="button" class="footer-scroll-top" id="footer-scroll-top" aria-label="Μετάβαση στην κορυφή">
+                    <i class="fas fa-arrow-up" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Load JavaScript Modules -->
+    <!-- Critical: Load first -->
+    <script src="{{ url_for('static', filename='js/error-handler.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/navigation.js') }}"></script>
+    
+    <!-- Defer non-critical scripts for better performance -->
+    <script src="{{ url_for('static', filename='js/notifications.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/user-interactions.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/ai-features.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/forms.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    <!-- Loading States -->
+    <script src="{{ url_for('static', filename='js/loading-states.js') }}" defer></script>
+    <!-- Validation Feedback -->
+    <script src="{{ url_for('static', filename='js/validation-feedback.js') }}" defer></script>
+    <!-- Accessibility -->
+    <script src="{{ url_for('static', filename='js/accessibility.js') }}" defer></script>
+    <script>
+        // Pass current user info to JavaScript
+        window.current_user = "{{ current_user.username if current_user.is_authenticated else 'null' }}";
+        
+        // Global script to hide validation indicators for ALL forms with novalidate
+        document.addEventListener('DOMContentLoaded', function() {
+            const hideBrokenImage = (img) => {
+                if (!img || img.dataset.brokenHandled === '1') return;
+                img.dataset.brokenHandled = '1';
+                img.classList.add('img-broken');
+                img.setAttribute('aria-hidden', 'true');
+            };
+
+            // Hide already broken/missing images.
+            document.querySelectorAll('img').forEach((img) => {
+                const src = (img.getAttribute('src') || '').trim();
+                if (!src || (img.complete && img.naturalWidth === 0)) {
+                    hideBrokenImage(img);
+                }
+                img.addEventListener('error', () => hideBrokenImage(img), { once: true });
+            });
+
+            // Catch broken images added later by JS.
+            document.addEventListener('error', function(e) {
+                const target = e.target;
+                if (target && target.tagName === 'IMG') {
+                    hideBrokenImage(target);
+                }
+            }, true);
+
+            // Remove required attributes and prevent validation for all forms with novalidate
+            const formsWithNovalidate = document.querySelectorAll('form[novalidate]');
+            formsWithNovalidate.forEach(form => {
+                const inputs = form.querySelectorAll('input, textarea, select');
+                inputs.forEach(input => {
+                    input.removeAttribute('required');
+                    if (input.required !== undefined) {
+                        input.required = false;
+                    }
+                    input.addEventListener('invalid', function(e) {
+                        e.preventDefault();
+                        this.setCustomValidity('');
+                    }, { once: false });
+                });
+                
+                // Remove error classes from form groups
+                const formGroups = form.querySelectorAll('.form-group');
+                formGroups.forEach(group => {
+                    group.classList.remove('has-error', 'has-success');
+                });
+                
+                // Hide all error messages
+                const errorMessages = form.querySelectorAll('.form-error-message');
+                errorMessages.forEach(msg => {
+                    msg.style.display = 'none';
+                });
+                
+                // Prevent form validation
+                form.addEventListener('invalid', function(e) {
+                    e.preventDefault();
+                }, true);
+            });
+
+            const scrollTopBtn = document.getElementById('footer-scroll-top');
+            if (scrollTopBtn) {
+                scrollTopBtn.addEventListener('click', function() {
+                    const startY = window.scrollY || window.pageYOffset || 0;
+                    const duration = 900;
+                    const startTime = performance.now();
+
+                    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+                    const animateScroll = (now) => {
+                        const elapsed = now - startTime;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const eased = easeOutCubic(progress);
+                        const nextY = Math.round(startY * (1 - eased));
+
+                        window.scrollTo(0, nextY);
+
+                        if (progress < 1) {
+                            requestAnimationFrame(animateScroll);
+                        }
+                    };
+
+                    requestAnimationFrame(animateScroll);
+                });
+            }
+        });
+    </script>
+    <script>
+        // PREMIUM UI: Header Scroll Detection
+        const header = document.querySelector('.header-container');
+        if (header) {
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 20) {
+                    header.classList.add('header-scrolled');
+                } else {
+                    header.classList.remove('header-scrolled');
+                }
+            });
+        }
+
+        // PREMIUM UI: Viewport Reveal (Cards)
+        const revealCallback = (entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    observer.unobserve(entry.target);
+                }
+            });
+        };
+
+        const revealObserver = new IntersectionObserver(revealCallback, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        document.querySelectorAll('.explore-card, .universe-card, .story-card, .card').forEach(card => {
+            card.classList.add('reveal-on-scroll');
+            revealObserver.observe(card);
+        });
+    </script>
+    
+    <style>
+    /* Hide scrollbar UI globally while keeping smooth scrolling functional */
+    html,
+    body {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+        background-color: transparent !important;
+    }
+
+    /* GLOBAL AURORA VISIBILITY FIX: Ensure all major content wrappers are transparent */
+    main#main-content,
+    main > div:not(.toast-container),
+    main > section,
+    .page-container,
+    .explore-page,
+    .universes-container,
+    .home-page-container,
+    .dashboard-layout,
+    .profile-container,
+    .search-container,
+    .new-story-container,
+    .append-story-container,
+    .chapter-page-container,
+    .auth-container {
+        background-color: transparent !important;
+        background: transparent !important;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+        width: 0 !important;
+        height: 0 !important;
+        display: none !important;
+    }
+
+    /* Header/Footer image backgrounds from static/images */
+    :root {
+        --site-header-height: 72px;
+        --site-header-height-mobile: 64px;
+    }
+
+    .header {
+        position: relative;
+        background-image: var(--header-bg-url);
+        background-size: cover;
+        background-position: center top;
+        background-repeat: no-repeat;
+        min-height: var(--site-header-height);
+        display: flex;
+        align-items: center;
+    }
+
+    .header::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(7, 12, 22, 0.44), rgba(7, 12, 22, 0.56));
+        pointer-events: none;
+    }
+
+    body.dark .header::before {
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.52), rgba(0, 0, 0, 0.66));
+    }
+
+    .header > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .header .header-container {
+        width: 100%;
+        max-width: none;
+        margin: 0 auto;
+        min-height: var(--site-header-height);
+        padding-inline: clamp(16px, 4vw, 32px);
+        padding-block: 12px;
+        display: flex;
+        align-items: center;
+        gap: var(--s-4, 16px);
+        background: rgba(6, 10, 18, 0.34);
+        border-bottom: 1px solid rgba(56, 189, 248, 0.5);
+        box-shadow: none;
+    }
+
+    body.dark .header .header-container {
+        background: rgba(0, 0, 0, 0.44);
+    }
+
+    .header .header-left {
+        flex: 0 0 auto;
+        margin-right: auto;
+    }
+
+    .header .logo a {
+        color: #ffffff;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.62);
+    }
+
+    .header .nav-desktop {
+        flex: 0 1 auto;
+        margin-left: auto;
+    }
+
+    .header .nav-desktop .nav-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--s-3, 12px);
+        justify-content: flex-end;
+    }
+
+    .header .header-actions {
+        flex-shrink: 0;
+    }
+
+    /* Join header and first hero block on every page */
+    main > .hero:first-child,
+    main > section.hero:first-child,
+    main > [class$="hero"]:first-child,
+    main > [class*=" hero"]:first-child,
+    main > *:first-child > .hero:first-child,
+    main > *:first-child > section.hero:first-child,
+    main > *:first-child > [class$="hero"]:first-child,
+    main > *:first-child > [class*=" hero"]:first-child {
+        margin-top: -1px;
+        border-top-left-radius: 0 !important;
+        border-top-right-radius: 0 !important;
+    }
+
+    @media (max-width: 768px) {
+        .header {
+            min-height: var(--site-header-height-mobile);
+        }
+
+        .header .header-container {
+            min-height: var(--site-header-height-mobile);
+            padding-inline: 16px;
+            padding-block: 10px;
+            gap: 12px;
+        }
+    }
+
+    /* Home page: header overlays hero as one unified visual block */
+    html.home-landing .header {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 60;
+        min-height: 0 !important;
+        background: none !important;
+        background-image: none !important;
+    }
+
+    html.home-landing .header::before {
+        background: rgba(0, 0, 0, 0.35);
+    }
+
+    html.home-landing .header .header-container {
+        min-height: auto;
+        padding-block: 12px;
+        background: rgba(6, 10, 18, 0.34);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        gap: 12px;
+    }
+
+    body.dark .header .header-container {
+        background: rgba(0, 0, 0, 0.44) !important;
+    }
+    /* PREMIUM UI: Metallic Shimmer & Magnetic Hover */
+    .btn-premium,
+    .btn-primary,
+    .btn-glow {
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    }
+
+    .btn-premium::before,
+    .btn-primary::before,
+    .btn-glow::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+            120deg,
+            transparent,
+            rgba(255, 255, 255, 0.35),
+            transparent
+        );
+        transition: all 0.6s;
+        z-index: 1;
+    }
+
+    .btn-premium:hover::before,
+    .btn-primary:hover::before,
+    .btn-glow:hover::before {
+        left: 100%;
+    }
+
+    .btn-premium:hover,
+    .btn-primary:hover,
+    .btn-glow:hover {
+        transform: translateY(-4px) scale(1.04) !important;
+        box-shadow: 0 12px 25px rgba(14, 165, 233, 0.35) !important;
+    }
+
+    .btn-premium:active,
+    .btn-primary:active,
+    .btn-glow:active {
+        transform: translateY(-1px) scale(0.98) !important;
+    }
+
+    html.home-landing .nav-desktop {
+        flex: 0 1 auto !important;
+        width: auto !important;
+        min-width: auto;
+        margin-left: auto !important;
+    }
+
+    html.home-landing .nav-desktop .nav-container {
+        display: flex !important;
+        width: auto;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    html.home-landing .header-actions,
+    html.home-landing #theme-toggle {
+        margin-left: 10px !important;
+        flex: 0 0 auto !important;
+    }
+
+    /* Footer Styling relies on footer.css and Glassmorphism */
+    .footer {
+        position: relative;
+        background-image: var(--footer-bg-url) !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+    }
+
+    .footer::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.24);
+        pointer-events: none;
+    }
+
+    body.light .footer::before {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    body.dark .footer::before {
+        background: rgba(0, 0, 0, 0.28);
+    }
+    
+    .footer > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Navigation icons styling */
+    .group-label i,
+    .dropdown a i {
+        margin-right: 8px;
+        width: 16px;
+        text-align: center;
+    }
+    
+    .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 40px;
+        padding: 8px 12px;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+    
+    .theme-toggle:hover {
+        background: rgba(34, 197, 94, 0.08);
+    }
+    
+    body.dark .theme-toggle:hover {
+        background: rgba(34, 197, 94, 0.12);
+    }
+    
+    .theme-toggle i {
+        font-size: 1.1em;
+        display: block;
+    }
+    
+    /* Ensure icons are properly aligned */
+    .dropdown a {
+        display: flex;
+        align-items: center;
+    }
+    
+    /* Dark mode for navigation icons */
+    body.dark .group-label i,
+    body.dark .dropdown a i {
+        color: inherit;
+    }
+
+    /* Hide broken image placeholder icon globally */
+    img.img-broken {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+
+    /* Unified button system: same style on all pages, only colors differ per theme */
+    body.light {
+        --unified-btn-bg: rgba(255, 255, 255, 0.45);
+        --unified-btn-border: rgba(14, 165, 233, 0.5);
+        --unified-btn-text: #0369a1;
+        --unified-btn-border-hover: #0ea5e9;
+        --unified-btn-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+
+    body.dark {
+        --unified-btn-bg: #000000;
+        --unified-btn-border: #38bdf8;
+        --unified-btn-text: #ffffff;
+        --unified-btn-border-hover: #0ea5e9;
+        --unified-btn-shadow: 0 0 12px rgba(14, 165, 233, 0.5), 0 0 24px rgba(14, 165, 233, 0.3);
+    }
+
+    body.dark button,
+    body.light button,
+    body.dark input[type="button"],
+    body.light input[type="button"],
+    body.dark input[type="submit"],
+    body.light input[type="submit"],
+    body.dark input[type="reset"],
+    body.light input[type="reset"],
+    body.dark .btn,
+    body.light .btn,
+    body.dark a.btn,
+    body.light a.btn,
+    body.dark [class$="-btn"],
+    body.light [class$="-btn"],
+    body.dark [class*=" btn-"],
+    body.light [class*=" btn-"],
+    body.dark [class*="-btn "],
+    body.light [class*="-btn "],
+    body.dark a[class*="btn"],
+    body.light a[class*="btn"],
+    body.dark [role="button"],
+    body.light [role="button"] {
+        background: var(--unified-btn-bg) !important;
+        border: 2px solid var(--unified-btn-border) !important;
+        color: var(--unified-btn-text) !important;
+        border-radius: 10px !important;
+        padding: 8px 18px !important;
+        min-height: 40px !important;
+        font-size: 15px !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
+        letter-spacing: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 10px !important;
+        text-decoration: none !important;
+        transition: all 0.3s ease !important;
+        box-shadow: none !important;
+        transform: none !important;
+        overflow: visible !important;
+    }
+
+    body.dark button::before,
+    body.light button::before,
+    body.dark button::after,
+    body.light button::after,
+    body.dark input[type="button"]::before,
+    body.light input[type="button"]::before,
+    body.dark input[type="button"]::after,
+    body.light input[type="button"]::after,
+    body.dark input[type="submit"]::before,
+    body.light input[type="submit"]::before,
+    body.dark input[type="submit"]::after,
+    body.light input[type="submit"]::after,
+    body.dark input[type="reset"]::before,
+    body.light input[type="reset"]::before,
+    body.dark input[type="reset"]::after,
+    body.light input[type="reset"]::after,
+    body.dark .btn::before,
+    body.light .btn::before,
+    body.dark .btn::after,
+    body.light .btn::after,
+    body.dark .action-btn::before,
+    body.light .action-btn::before,
+    body.dark .action-btn::after,
+    body.light .action-btn::after,
+    body.dark [class$="-btn"]::before,
+    body.light [class$="-btn"]::before,
+    body.dark [class$="-btn"]::after,
+    body.light [class$="-btn"]::after,
+    body.dark [role="button"]::before,
+    body.light [role="button"]::before,
+    body.dark [role="button"]::after,
+    body.light [role="button"]::after {
+        content: none !important;
+        animation: none !important;
+    }
+
+    body.dark button:hover,
+    body.light button:hover,
+    body.dark button:focus-visible,
+    body.light button:focus-visible,
+    body.dark input[type="button"]:hover,
+    body.light input[type="button"]:hover,
+    body.dark input[type="button"]:focus-visible,
+    body.light input[type="button"]:focus-visible,
+    body.dark input[type="submit"]:hover,
+    body.light input[type="submit"]:hover,
+    body.dark input[type="submit"]:focus-visible,
+    body.light input[type="submit"]:focus-visible,
+    body.dark input[type="reset"]:hover,
+    body.light input[type="reset"]:hover,
+    body.dark input[type="reset"]:focus-visible,
+    body.light input[type="reset"]:focus-visible,
+    body.dark .btn:hover,
+    body.light .btn:hover,
+    body.dark .btn:focus-visible,
+    body.light .btn:focus-visible,
+    body.dark [class$="-btn"]:hover,
+    body.light [class$="-btn"]:hover,
+    body.dark [class$="-btn"]:focus-visible,
+    body.light [class$="-btn"]:focus-visible,
+    body.dark [role="button"]:hover,
+    body.light [role="button"]:hover,
+    body.dark [role="button"]:focus-visible,
+    body.light [role="button"]:focus-visible {
+        background: var(--unified-btn-bg) !important;
+        border-color: var(--unified-btn-border-hover) !important;
+        color: var(--unified-btn-text) !important;
+        box-shadow: var(--unified-btn-shadow) !important;
+        transform: translateY(-2px) !important;
+    }
+
+    body.dark button:disabled,
+    body.light button:disabled,
+    body.dark input[type="button"]:disabled,
+    body.light input[type="button"]:disabled,
+    body.dark input[type="submit"]:disabled,
+    body.light input[type="submit"]:disabled,
+    body.dark input[type="reset"]:disabled,
+    body.light input[type="reset"]:disabled,
+    body.dark .btn:disabled,
+    body.light .btn:disabled,
+    body.dark [class$="-btn"]:disabled,
+    body.light [class$="-btn"]:disabled {
+        opacity: 0.6 !important;
+        cursor: not-allowed !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    /* Keep mobile navigation button isolated from global button normalization */
+    body.dark .nav-hamburger,
+    body.light .nav-hamburger {
+        display: none !important;
+        width: 44px !important;
+        min-width: 44px !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        padding: 0 !important;
+        border-radius: 10px !important;
+    }
+
+    .nav-hamburger .hamburger-icon {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        width: 20px;
+    }
+
+    .nav-hamburger .hamburger-icon span {
+        display: block;
+        width: 100%;
+        height: 2px;
+        border-radius: 1px;
+        background: currentColor;
+    }
+
+    @media (max-width: 768px) and (hover: none), (max-width: 768px) and (pointer: coarse) {
+        body.dark .nav-hamburger,
+        body.light .nav-hamburger {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        .header .nav-desktop {
+            display: none !important;
+        }
+
+        .header .header-actions {
+            display: none !important;
+        }
+    }
+
+    @media (min-width: 769px), ((hover: hover) and (pointer: fine)) {
+        body.dark .nav-hamburger,
+        body.light .nav-hamburger {
+            display: none !important;
+        }
+    }
+
+    </style>
+</body>
+</html>
+

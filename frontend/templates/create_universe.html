@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Δημιουργία Σύμπαντος - Anime Stories{% endblock %}
+{% block additional_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/create_universe.css') }}?v={{ range(1, 100000) | random }}">{% endblock %}
+{% block content %}
+<div class="create-universe-container">
+    <div class="hero">
+        <div class="hero-content">
+            <h1><i class="fas fa-globe"></i> Δημιουργία Σύμπαντος</h1>
+            <p>Δημιουργήστε ένα κοινό σύμπαν για τις ιστορίες σας!</p>
+        </div>
+    </div>
+
+    <div class="create-universe-form">
+        <form method="POST" class="universe-form" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="name">
+                    <i class="fas fa-tag"></i> Όνομα Σύμπαντος *
+                </label>
+                <input type="text" id="name" name="name"
+                       placeholder="π.χ. 'Το Σύμπαν των Νίντζα'"
+                       aria-describedby="name-help"
+                       aria-required="true">
+                <small id="name-help">Επιλέξτε ένα μοναδικό και περιγραφικό όνομα</small>
+            </div>
+
+            <div class="form-group">
+                <label for="description">
+                    <i class="fas fa-align-left"></i> Περιγραφή *
+                </label>
+                <textarea id="description" name="description" rows="4"
+                          placeholder="Περιγράψτε το σύμπαν σας..."
+                          aria-describedby="description-help"
+                          aria-required="true"></textarea>
+                <small id="description-help">Μια σύντομη περιγραφή του κόσμου σας</small>
+            </div>
+
+            <div class="form-group">
+                <label for="lore">
+                    <i class="fas fa-book"></i> Ιστορία/Background (Προαιρετικό)
+                </label>
+                <textarea id="lore" name="lore" rows="6"
+                          placeholder="Περιγράψτε την ιστορία και το background του σύμπαντος..."
+                          aria-describedby="lore-help"></textarea>
+                <small id="lore-help">Λεπτομέρειες για την ιστορία και το lore του κόσμου</small>
+            </div>
+
+            <div class="form-group">
+                <label for="rules">
+                    <i class="fas fa-gavel"></i> Κανόνες και Οδηγίες (Προαιρετικό)
+                </label>
+                <textarea id="rules" name="rules" rows="4"
+                          placeholder="Κανόνες για τους συγγραφείς που συμμετέχουν..."
+                          aria-describedby="rules-help"></textarea>
+                <small id="rules-help">Οδηγίες και κανόνες για τη συμμετοχή στο σύμπαν</small>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label" for="is_public">
+                    <input type="checkbox" id="is_public" name="is_public" checked
+                           aria-describedby="is_public-help">
+                    <span class="checkmark"></span>
+                    <i class="fas fa-globe-americas"></i> Δημόσιο Σύμπαν
+                </label>
+                <small id="is_public-help">Αν δεν είναι επιλεγμένο, μόνο εσείς μπορείτε να προσκαλείτε μέλη</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="submit-btn" aria-label="Δημιουργία σύμπαντος">
+                    <i class="fas fa-plus-circle"></i> Δημιουργία Σύμπαντος
+                </button>
+                <a href="{{ url_for('universes.universes') }}" class="cancel-btn" aria-label="Ακύρωση δημιουργίας σύμπαντος">
+                    <i class="fas fa-times"></i> Ακύρωση
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="universe-tips">
+        <h3><i class="fas fa-lightbulb"></i> Συμβουλές για Επιτυχημένα Σύμπαντα</h3>
+        <ul>
+            <li>
+                <i class="fas fa-check-circle"></i>
+                <strong>Σαφής Ταυτότητα:</strong> Δημιουργήστε μια ξεκάθαρη ταυτότητα για το σύμπαν σας
+            </li>
+            <li>
+                <i class="fas fa-check-circle"></i>
+                <strong>Λεπτομερής Lore:</strong> Αναπτύξτε πλούσιο background για έμπνευση
+            </li>
+            <li>
+                <i class="fas fa-check-circle"></i>
+                <strong>Ευέλικτοι Κανόνες:</strong> Μην περιορίζετε υπερβολικά τη δημιουργικότητα
+            </li>
+            <li>
+                <i class="fas fa-check-circle"></i>
+                <strong>Ενεργή Διαχείριση:</strong> Ενθαρρύνετε τη συμμετοχή και την αλληλεπίδραση
+            </li>
+            <li>
+                <i class="fas fa-check-circle"></i>
+                <strong>Συνέπεια:</strong> Διατηρήστε συνέπεια μεταξύ των ιστοριών
+            </li>
+        </ul>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/create_universe.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Remove all required attributes to prevent browser validation
+    const universeForm = document.querySelector('.universe-form');
+    if (universeForm) {
+        const inputs = universeForm.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.removeAttribute('required');
+            if (input.required !== undefined) {
+                input.required = false;
+            }
+            input.addEventListener('invalid', function(e) {
+                e.preventDefault();
+                this.setCustomValidity('');
+            });
+        });
+        
+        // Remove error classes from form groups
+        const formGroups = universeForm.querySelectorAll('.form-group');
+        formGroups.forEach(group => {
+            group.classList.remove('has-error', 'has-success');
+        });
+        
+        // Hide all error messages
+        const errorMessages = universeForm.querySelectorAll('.form-error-message');
+        errorMessages.forEach(msg => {
+            msg.style.display = 'none';
+        });
+        
+        // Prevent form validation
+        universeForm.addEventListener('invalid', function(e) {
+            e.preventDefault();
+        }, true);
+    }
+});
+</script>
+{% endblock %}

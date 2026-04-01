@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Ακολουθούμενες Ιστορίες - Anime Stories{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/following_feed.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="following-feed-container">
+    <div class="following-feed-card">
+        <div class="following-feed-header">
+            <h2>📖 Ιστορίες από Χρήστες που Ακολουθείτε</h2>
+            <p>Δείτε τις τελευταίες ιστορίες από τους χρήστες που ακολουθείτε</p>
+        </div>
+
+        {% if stories %}
+        <div class="stories-list">
+            {% for story in stories %}
+            <div class="story-card">
+                <div class="story-header">
+                    <div class="story-author">
+                        <div class="author-avatar">{{ story.author.username[0]|upper }}</div>
+                        <div class="author-info">
+                            <h4>{{ story.author.username }}</h4>
+                            <span class="story-date">{{ story.created_at.strftime('%d/%m/%Y %H:%M') if story.created_at else 'Πρόσφατα' }}</span>
+                        </div>
+                    </div>
+                    <div class="story-stats">
+                        <span class="likes-count">❤️ {{ story.likes }}</span>
+                    </div>
+                </div>
+                <div class="story-content">
+                    <h3><a href="{{ url_for('stories.story_detail', story_id=story.id) }}">{{ story.title }}</a></h3>
+                    <p class="story-preview">{{ story.content[:200] }}...</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-stories">
+            <div class="no-stories-icon">📝</div>
+            <h4>Δεν υπάρχουν ιστορίες ακόμα</h4>
+            <p>Οι χρήστες που ακολουθείτε δεν έχουν δημοσιεύσει ιστορίες ακόμα</p>
+            <div class="suggestions">
+                <p>Μπορείτε να:</p>
+                <ul>
+                    <li><a href="{{ url_for('search.search') }}">Αναζητήσετε νέους χρήστες</a> για να ακολουθήσετε</li>
+                    <li><a href="{{ url_for('stories.new_story') }}">Δημιουργήσετε τη δική σας ιστορία</a></li>
+                    <li><a href="{{ url_for('main.index') }}">Δείτε όλες τις ιστορίες</a> στην αρχική σελίδα</li>
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

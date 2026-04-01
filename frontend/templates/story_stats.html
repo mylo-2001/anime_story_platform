@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Στατιστικά Ιστορίας - {{ story.title }}{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/story_stats.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="stats-container">
+    <div class="stats-header">
+        <h1>📊 Στατιστικά Ιστορίας</h1>
+        <h2>{{ story.title }}</h2>
+        <p>Αναλυτικά στατιστικά για αυτή την ιστορία</p>
+    </div>
+
+    <div class="stats-overview">
+        <div class="stat-card">
+            <div class="stat-icon">👁️</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ total_views }}</div>
+                <div class="stat-label">Σύνολο Προβολών</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ unique_viewers }}</div>
+                <div class="stat-label">Μοναδικοί Αναγνώστες</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ "%.1f"|format(avg_rating) }}</div>
+                <div class="stat-label">Μέση Βαθμολογία</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">❤️</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ story.likes }}</div>
+                <div class="stat-label">Likes</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="story-details">
+        <div class="detail-card">
+            <h3>ℹ️ Λεπτομέρειες Ιστορίας</h3>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Τύπος:</span>
+                    <span class="detail-value">{{ story.story_type }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Ημερομηνία Δημιουργίας:</span>
+                    <span class="detail-value">{{ story.created_at.strftime('%d/%m/%Y') }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Συγγραφέας:</span>
+                    <span class="detail-value"><a href="{{ url_for('stats.author_stats', username=story.author.username) }}">{{ story.author.username }}</a></span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Κεφάλαια:</span>
+                    <span class="detail-value">{{ chapters|length }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="reading-stats">
+        <div class="stat-card">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ "%.1f"|format(avg_time) }}s</div>
+                <div class="stat-label">Μέσος Χρόνος Ανάγνωσης</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">💬</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ story.comments|length }}</div>
+                <div class="stat-label">Σχόλια</div>
+            </div>
+        </div>
+    </div>
+
+    {% if top_commenters %}
+    <div class="top-commenters">
+        <h3>🏆 Κορυφαίοι Σχολιαστές</h3>
+        <div class="commenters-list">
+            {% for commenter in top_commenters %}
+            <div class="commenter-item">
+                <div class="commenter-name">{{ commenter.username }}</div>
+                <div class="commenter-count">{{ commenter.comment_count }} σχόλια</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if chapters %}
+    <div class="chapters-overview">
+        <h3>📖 Κεφάλαια</h3>
+        <div class="chapters-list">
+            {% for chapter in chapters %}
+            <div class="chapter-item">
+                <div class="chapter-number">Κεφάλαιο {{ chapter.chapter_number }}</div>
+                <div class="chapter-title">{{ chapter.title }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

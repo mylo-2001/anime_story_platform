@@ -1,0 +1,197 @@
+/* ============================================
+   My Story Stats Page Styles
+   ============================================ */
+
+.my-story-stats-container {
+    min-height: calc(100vh - 200px);
+    padding: 20px;
+    background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+}
+
+.stories-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 25px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.story-stat-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.story-stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.story-stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.story-stat-header h3 {
+    color: #0f172a !important;
+    font-size: 1.3em;
+    font-weight: 700;
+    margin: 0;
+    flex: 1;
+}
+
+.story-stat-info {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 15px;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.stat-item:hover {
+    background: rgba(102, 126, 234, 0.1);
+    transform: scale(1.05);
+}
+
+.stat-icon {
+    font-size: 1.5em;
+    margin-bottom: 8px;
+}
+
+.stat-value {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: #0ea5e9;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 0.85em;
+    color: #475569 !important;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.story-stat-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-outline-primary {
+    border: 2px solid #0ea5e9;
+    color: #0ea5e9;
+    background: transparent;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-primary:hover {
+    background: #0ea5e9;
+    color: white;
+    transform: translateY(-1px);
+}
+
+.no-stories {
+    text-align: center;
+    padding: 80px 20px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.no-stories-icon {
+    font-size: 4em;
+    margin-bottom: 20px;
+    opacity: 0.6;
+}
+
+.no-stories h3 {
+    color: #0f172a !important;
+    margin-bottom: 10px;
+    font-size: 1.5em;
+    font-weight: 700;
+}
+
+.no-stories p {
+    color: #475569 !important;
+    margin-bottom: 25px;
+    font-size: 1.1em;
+    font-weight: 500;
+}
+
+/* Dark mode support */
+body.dark .my-story-stats-container {
+    background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+}
+
+body.dark .story-stat-card,
+body.dark .no-stories {
+    background: rgba(30, 30, 30, 0.95);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+body.dark .story-stat-header h3,
+body.dark .no-stories h3 {
+    color: #e2e8f0;
+}
+
+body.dark .story-stat-header {
+    border-bottom-color: #4a5568;
+}
+
+body.dark .stat-item {
+    background: rgba(102, 126, 234, 0.1);
+}
+
+body.dark .stat-item:hover {
+    background: rgba(102, 126, 234, 0.2);
+}
+
+body.dark .stat-value {
+    color: #b19cd9;
+}
+
+body.dark .stat-label,
+body.dark .no-stories p {
+    color: #a0aec0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .stories-stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .story-stat-info {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .story-stat-actions {
+        flex-direction: column;
+    }
+    
+    .story-stat-actions .btn {
+        width: 100%;
+    }
+}

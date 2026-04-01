@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Ακόλουθοι - Anime Stories{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/followers.css') }}?v={{ range(1, 100000) | random }}">
+{% endblock %}
+{% block content %}
+<div class="followers-container">
+    <div class="followers-card">
+        <div class="followers-header">
+            <h2>👥 Οι Ακόλουθοί μου</h2>
+            <p>Διαχειριστείτε τους χρήστες που σας ακολουθούν</p>
+            <div class="followers-count">
+                <span class="count-number">{{ followers|length }}</span>
+                <span class="count-label">Ακόλουθοι</span>
+            </div>
+        </div>
+
+        {% if followers %}
+        <div class="followers-list">
+            {% for follower in followers %}
+            <div class="follower-item" data-user-id="{{ follower.id }}">
+                <div class="follower-info">
+                    <div class="follower-avatar-container">
+                        <div class="follower-avatar">{{ follower.username[0]|upper }}</div>
+                        <div class="online-status" id="status-{{ follower.id }}">
+                            <span class="status-dot {{ 'online' if follower.is_online else 'offline' }}"></span>
+                        </div>
+                    </div>
+                    <div class="follower-details">
+                        <h4>{{ follower.username }}</h4>
+                        <p>{{ follower.stories|length }} ιστορίες</p>
+                        <div class="follower-status">
+                            <span class="status-text {{ 'online-text' if follower.is_online else 'offline-text' }}">
+                                {{ '🟢 Συνδεδεμένος' if follower.is_online else '⚫ Εκτός σύνδεσης' }}
+                            </span>
+                            {% if not follower.is_online %}
+                            <span class="last-seen">Τελευταία σύνδεση: {{ follower.last_seen.strftime('%H:%M') if follower.last_seen else 'Ποτέ' }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="follower-actions">
+                    <a href="{{ url_for('users.profile', username=follower.username) }}" class="view-profile-btn">👤 Προφίλ</a>
+                    <button type="button" class="remove-follower-btn follow-form" data-username="{{ follower.username }}" data-action="remove">❌ Αφαίρεση</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-followers">
+            <div class="no-followers-icon">👤</div>
+            <h4>Δεν έχετε ακόλουθους ακόμα</h4>
+            <p>Όταν κάποιος σας ακολουθήσει, θα εμφανιστεί εδώ</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Update online status every 30 seconds
+    function updateOnlineStatus() {
+        fetch('/get_online_users')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    data.online_users.forEach(user => {
+                        const statusElement = document.getElementById(`status-${user.id}`);
+                        const statusTextElement = document.querySelector(`[data-user-id="${user.id}"] .status-text`);
+                        const lastSeenElement = document.querySelector(`[data-user-id="${user.id}"] .last-seen`);
+
+                        if (statusElement) {
+                            const statusDot = statusElement.querySelector('.status-dot');
+                            if (statusDot) {
+                                statusDot.className = `status-dot ${user.is_online ? 'online' : 'offline'}`;
+                            }
+                        }
+
+                        if (statusTextElement) {
+                            statusTextElement.className = `status-text ${user.is_online ? 'online-text' : 'offline-text'}`;
+                            statusTextElement.textContent = user.is_online ? '🟢 Συνδεδεμένος' : '⚫ Εκτός σύνδεσης';
+                        }
+
+                        if (lastSeenElement) {
+                            if (user.is_online) {
+                                lastSeenElement.style.display = 'none';
+                            } else {
+                                lastSeenElement.style.display = 'block';
+                                lastSeenElement.textContent = `Τελευταία σύνδεση: ${user.last_seen}`;
+                            }
+                        }
+                    });
+                }
+            })
+            .catch(error => {
+                console.log('Error updating online status:', error);
+            });
+    }
+
+    // Update status immediately and then every 30 seconds
+    updateOnlineStatus();
+    setInterval(updateOnlineStatus, 30000);
+
+    // Update user's own online status when page becomes visible/invisible
+    document.addEventListener('visibilitychange', function() {
+        const isOnline = !document.hidden;
+
+        fetch('/update_online_status', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ online: isOnline })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log(`Online status updated: ${isOnline ? 'online' : 'offline'}`);
+            }
+        })
+        .catch(error => {
+            console.log('Error updating online status:', error);
+        });
+    });
+
+    // Set initial online status when page loads
+    fetch('/update_online_status', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ online: true })
+    });
+});
+</script>
+{% endblock %}

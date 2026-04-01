@@ -1,0 +1,722 @@
+/* ============================================
+   New Story Page - Additional Styles
+   ============================================ */
+
+/* CSS Variables */
+:root {
+    --new-story-primary: #0ea5e9;
+    --new-story-primary-dark: #5568d3;
+    --new-story-secondary: #38bdf8;
+    --new-story-border-radius: 12px;
+    --new-story-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --new-story-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+    --new-story-shadow-md: 0 4px 12px rgba(102, 126, 234, 0.4);
+    --new-story-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* ============================================
+   Enhanced Type Badges
+   ============================================ */
+
+.type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    margin: 6px 6px 0 0;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: var(--new-story-transition);
+    border: 2px solid transparent;
+    box-shadow: var(--new-story-shadow-sm);
+}
+
+.type-badge:hover {
+    background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.type-badge.selected {
+    background: linear-gradient(135deg, var(--new-story-primary) 0%, var(--new-story-secondary) 100%);
+    color: white;
+    border-color: var(--new-story-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--new-story-shadow-md);
+}
+
+.type-badge:focus-visible {
+    outline: 3px solid var(--new-story-primary);
+    outline-offset: 2px;
+}
+
+/* ============================================
+   Custom Select
+   ============================================ */
+
+.custom-select-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.custom-select-trigger {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid #e2e8f0;
+    border-radius: var(--new-story-border-radius);
+    background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+    color: #111827;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: var(--new-story-transition);
+    box-shadow: var(--new-story-shadow-sm);
+}
+
+.custom-select-trigger:hover {
+    border-color: var(--new-story-primary);
+    box-shadow: 0 4px 8px rgba(102, 126, 234, 0.15);
+    transform: translateY(-1px);
+}
+
+.custom-select-trigger:focus {
+    outline: none;
+    border-color: var(--new-story-primary);
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15), 0 4px 12px rgba(102, 126, 234, 0.2);
+}
+
+.custom-select-trigger:focus-visible {
+    outline: 3px solid var(--new-story-primary);
+    outline-offset: 2px;
+}
+
+.custom-select-trigger i {
+    transition: transform 0.3s ease;
+    color: var(--new-story-primary);
+}
+
+.custom-select-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+    border: 2px solid #e2e8f0;
+    border-radius: var(--new-story-border-radius);
+    box-shadow: var(--new-story-shadow-lg);
+    z-index: 10;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 12px;
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.custom-select-dropdown::-webkit-scrollbar {
+    width: 8px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 4px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 4px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+.custom-select-dropdown.hidden {
+    display: none;
+}
+
+/* ============================================
+   Chapter Styles
+   ============================================ */
+
+.chapter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+    border-radius: var(--new-story-border-radius);
+    border: 2px solid #e2e8f0;
+}
+
+.chapter-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.chapter-header h3 i {
+    color: var(--new-story-primary);
+}
+
+.chapter-item {
+    padding: 25px;
+    background: linear-gradient(135deg, #f9fafb 0%, #f0f4f8 100%);
+    border-radius: var(--new-story-border-radius);
+    border: 2px solid #e2e8f0;
+    margin-bottom: 20px;
+    transition: var(--new-story-transition);
+}
+
+.chapter-number {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.chapter-number i {
+    color: var(--new-story-primary);
+    font-size: 20px;
+}
+
+.chapter-number span {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a !important;
+}
+
+.chapter-item label,
+.chapter-item label span {
+    color: #0f172a !important;
+    font-weight: 600 !important;
+}
+
+.chapter-item input[type="text"],
+.chapter-item textarea {
+    padding: 14px 18px;
+    border-radius: var(--new-story-border-radius);
+    border: 2px solid #e2e8f0;
+    transition: var(--new-story-transition);
+    width: 100%;
+    color: var(--color-text-primary) !important;
+    background-color: var(--color-bg-primary) !important;
+}
+
+.chapter-item input[type="text"]:focus,
+.chapter-item textarea:focus {
+    outline: none;
+    border-color: var(--new-story-primary);
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.chapter-item input[type="text"]:focus-visible,
+.chapter-item textarea:focus-visible {
+    outline: 3px solid var(--new-story-primary);
+    outline-offset: 2px;
+}
+
+/* ============================================
+   AI Buttons
+   ============================================ */
+
+.ai-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 2px solid var(--new-story-primary);
+    background: linear-gradient(135deg, var(--new-story-primary) 0%, var(--new-story-secondary) 100%);
+    color: white;
+    font-weight: 500;
+    transition: var(--new-story-transition);
+    cursor: pointer;
+}
+
+.ai-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--new-story-shadow-md);
+}
+
+.ai-btn:focus-visible {
+    outline: 3px solid var(--new-story-primary);
+    outline-offset: 2px;
+}
+
+.ai-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.add-chapter-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: 2px solid var(--new-story-primary);
+    background: linear-gradient(135deg, var(--new-story-primary) 0%, var(--new-story-secondary) 100%);
+    color: white;
+    font-weight: 600;
+    transition: var(--new-story-transition);
+    cursor: pointer;
+}
+
+.add-chapter-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--new-story-shadow-md);
+}
+
+.add-chapter-btn:focus-visible {
+    outline: 3px solid var(--new-story-primary);
+    outline-offset: 2px;
+}
+
+/* ============================================
+   Form Elements
+   ============================================ */
+
+.form-group {
+    margin-bottom: var(--spacing-lg);
+    position: relative;
+}
+
+.form-group input[type="text"],
+.form-group textarea {
+    padding: 14px 18px;
+    border-radius: var(--new-story-border-radius);
+    border: 2px solid #e2e8f0;
+    transition: var(--new-story-transition);
+    color: var(--color-text-primary) !important;
+    background-color: var(--color-bg-primary) !important;
+}
+
+.form-group input[type="text"]:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--new-story-primary);
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-group input[type="text"]:focus-visible,
+.form-group textarea:focus-visible {
+    outline: 3px solid var(--new-story-primary);
+    outline-offset: 2px;
+}
+
+/* ============================================
+   Dark Mode Support
+   ============================================ */
+
+body.dark .type-badge {
+    background: linear-gradient(135deg, #4a5568 0%, #374151 100%);
+    color: #e2e8f0;
+    border-color: transparent;
+}
+
+body.dark .type-badge:hover {
+    background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+}
+
+body.dark .type-badge.selected {
+    background: linear-gradient(135deg, #b19cd9 0%, #9f7aea 100%);
+    color: #1a202c;
+    border-color: #b19cd9;
+}
+
+body.dark .custom-select-trigger {
+    background-color: #374151;
+    color: #f3f4f6;
+    border-color: #4b5563;
+}
+
+body.dark .custom-select-trigger:hover {
+    border-color: #6b7280;
+}
+
+body.dark .custom-select-trigger:focus {
+    border-color: #b19cd9;
+    box-shadow: 0 0 0 3px rgba(177, 156, 217, 0.1);
+}
+
+body.dark .custom-select-dropdown {
+    background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
+    border-color: #4b5563;
+}
+
+body.dark .form-group input[type="text"],
+body.dark .form-group textarea {
+    background: rgba(45, 55, 72, 0.9) !important;
+    color: #e9d5ff !important;
+    border-color: #4b5563 !important;
+}
+
+body.dark .form-group input[type="text"]:focus,
+body.dark .form-group textarea:focus {
+    background: #374151;
+    border-color: #b19cd9;
+    box-shadow: 0 0 0 4px rgba(177, 156, 217, 0.15);
+    color: #e9d5ff;
+}
+
+body.dark label,
+body.dark span,
+body.dark p {
+    color: #e9d5ff !important;
+}
+
+body.dark small {
+    color: #d8b4fe !important;
+}
+
+body.dark h1,
+body.dark h2,
+body.dark h3 {
+    color: #e9d5ff !important;
+}
+
+body.dark .chapter-header {
+    background: linear-gradient(135deg, #374151 0%, #1f2937 100%) !important;
+    border-color: #4b5563 !important;
+}
+
+body.dark .chapter-header h3 {
+    color: #e2e8f0 !important;
+}
+
+body.dark .chapter-item {
+    background: linear-gradient(135deg, #374151 0%, #1f2937 100%) !important;
+    border-color: #4b5563 !important;
+}
+
+body.dark .chapter-number {
+    border-bottom-color: #4b5563 !important;
+}
+
+body.dark .chapter-number span {
+    color: #e9d5ff !important;
+}
+
+body.dark .chapter-item label,
+body.dark .chapter-item label span {
+    color: #e9d5ff !important;
+}
+
+body.dark .form-actions {
+    border-top-color: #4b5563 !important;
+}
+
+/* ============================================
+   Responsive Design
+   ============================================ */
+
+@media (max-width: 768px) {
+    .chapter-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+
+    .add-chapter-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .ai-buttons {
+        flex-direction: column;
+    }
+
+    .ai-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .chapter-item {
+        padding: 15px;
+    }
+
+    .chapter-number span {
+        font-size: 16px;
+    }
+}
+
+/* ============================================
+   Hero Section
+   ============================================ */
+
+.hero-content {
+    text-align: center;
+}
+
+.hero-icon-wrapper {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.hero-icon-wrapper i {
+    font-size: 48px;
+    color: var(--new-story-primary);
+    margin-bottom: 15px;
+    display: block;
+}
+
+.hero-content h1 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.hero-content p {
+    text-align: center;
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+body.dark .hero-content p {
+    color: #e9d5ff;
+}
+
+/* ============================================
+   Form Labels
+   ============================================ */
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.form-group label i {
+    color: var(--new-story-primary);
+}
+
+.form-group label span {
+    color: #0f172a;
+}
+
+body.dark .form-group label span {
+    color: #e9d5ff;
+}
+
+.form-group label span .optional-text {
+    color: #475569;
+    font-weight: 400;
+}
+
+body.dark .form-group label span .optional-text {
+    color: #9ca3af;
+}
+
+/* ============================================
+   Form Inputs & Textareas
+   ============================================ */
+
+.form-group input[type="text"],
+.form-group textarea {
+    width: 100%;
+}
+
+.form-group textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.chapter-item textarea {
+    min-height: 200px;
+    resize: vertical;
+}
+
+/* ============================================
+   AI Buttons Container
+   ============================================ */
+
+.ai-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.chapter-item .ai-buttons {
+    margin-top: 12px;
+}
+
+/* ============================================
+   Chapters Section
+   ============================================ */
+
+#chapters-section {
+    margin-bottom: 30px;
+}
+
+/* ============================================
+   Form Actions
+   ============================================ */
+
+.form-actions {
+    margin-top: 40px;
+    padding-top: 30px;
+    border-top: 2px solid #e2e8f0;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.submit-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 40px;
+    font-size: 16px;
+}
+
+.cancel-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 30px;
+}
+
+/* ============================================
+   Remove Chapter Button
+   ============================================ */
+
+.remove-chapter-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: 2px solid #ef4444;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    font-weight: 500;
+    transition: var(--new-story-transition);
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.remove-chapter-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+.remove-chapter-btn:focus-visible {
+    outline: 3px solid #ef4444;
+    outline-offset: 2px;
+}
+
+.remove-chapter-btn.hidden {
+    display: none;
+}
+
+/* ============================================
+   Responsive Updates
+   ============================================ */
+
+@media (max-width: 768px) {
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .submit-btn,
+    .cancel-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Hide all browser validation indicators */
+.story-form input::-webkit-validation-bubble-message,
+.story-form input::-webkit-validation-bubble-icon,
+.story-form input::-webkit-validation-bubble-arrow,
+.story-form textarea::-webkit-validation-bubble-message,
+.story-form textarea::-webkit-validation-bubble-icon,
+.story-form textarea::-webkit-validation-bubble-arrow,
+.story-form select::-webkit-validation-bubble-message,
+.story-form select::-webkit-validation-bubble-icon,
+.story-form select::-webkit-validation-bubble-arrow {
+    display: none !important;
+}
+
+.story-form input:invalid,
+.story-form textarea:invalid,
+.story-form select:invalid {
+    box-shadow: none !important;
+    border-color: #e5e7eb !important;
+    outline: none !important;
+}
+
+.story-form input:invalid:focus,
+.story-form textarea:invalid:focus,
+.story-form select:invalid:focus {
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+    border-color: var(--new-story-primary) !important;
+    outline: none !important;
+}
+
+/* Hide validation message tooltips */
+.story-form input:invalid::after,
+.story-form textarea:invalid::after,
+.story-form select:invalid::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* Additional rules to hide validation indicators */
+.story-form input:invalid::-webkit-validation-bubble,
+.story-form textarea:invalid::-webkit-validation-bubble,
+.story-form select:invalid::-webkit-validation-bubble {
+    display: none !important;
+}
+
+/* Override validation-feedback.css rules */
+.story-form input:invalid:not(:placeholder-shown),
+.story-form textarea:invalid:not(:placeholder-shown),
+.story-form select:invalid:not(:placeholder-shown) {
+    border-color: #e5e7eb !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.story-form .form-group.has-error input,
+.story-form .form-group.has-error textarea,
+.story-form .form-group.has-error select {
+    border-color: #e5e7eb !important;
+    box-shadow: none !important;
+}
+
+/* Hide validation error messages in story forms */
+.story-form .form-error-message {
+    display: none !important;
+}

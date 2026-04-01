@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Επεξεργασία Προφίλ - Anime Stories{% endblock %}
+{% block additional_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/edit_profile.css') }}?v={{ range(1, 100000) | random }}">{% endblock %}
+{% block content %}
+<div class="edit-profile-container">
+    <div class="edit-profile-card">
+        <h2>Επεξεργασία Προφίλ</h2>
+        <form method="POST" class="profile-form" enctype="multipart/form-data" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="profile_picture">Φωτογραφία Προφίλ:</label>
+                <input type="file" id="profile_picture" name="profile_picture" accept="image/*">
+                {% if user.profile_picture %}
+                <p>Τρέχουσα: <img src="{{ url_for('static', filename=user.profile_picture) }}" alt="Profile Pic" class="profile-pic"></p>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="bio">Βιογραφικό (Bio):</label>
+                <textarea id="bio" name="bio" rows="4" maxlength="500">{{ user.bio or '' }}</textarea>
+                <small>Μέγιστο 500 χαρακτήρες</small>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" value="{{ user.email or '' }}" maxlength="150">
+            </div>
+            <div class="form-group">
+                <label for="instagram_link">Instagram:</label>
+                <input type="url" id="instagram_link" name="instagram_link" value="{{ user.instagram_link or '' }}" placeholder="https://instagram.com/username">
+            </div>
+            <div class="form-group">
+                <label for="twitter_link">Twitter/X:</label>
+                <input type="url" id="twitter_link" name="twitter_link" value="{{ user.twitter_link or '' }}" placeholder="https://twitter.com/username">
+            </div>
+            <div class="form-group">
+                <label for="website">Προσωπικός Ιστότοπος:</label>
+                <input type="url" id="website" name="website" value="{{ user.website or '' }}" placeholder="https://example.com">
+            </div>
+            <button type="submit" class="save-btn">Αποθήκευση Αλλαγών</button>
+        </form>
+        <a href="{{ url_for('users.profile', username=user.username) }}" class="cancel-btn">Ακύρωση</a>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Remove all required attributes to prevent browser validation
+    const profileForm = document.querySelector('.profile-form');
+    if (profileForm) {
+        const inputs = profileForm.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.removeAttribute('required');
+            if (input.required !== undefined) {
+                input.required = false;
+            }
+            input.addEventListener('invalid', function(e) {
+                e.preventDefault();
+                this.setCustomValidity('');
+            });
+        });
+        
+        // Remove error classes from form groups
+        const formGroups = profileForm.querySelectorAll('.form-group');
+        formGroups.forEach(group => {
+            group.classList.remove('has-error', 'has-success');
+        });
+        
+        // Hide all error messages
+        const errorMessages = profileForm.querySelectorAll('.form-error-message');
+        errorMessages.forEach(msg => {
+            msg.style.display = 'none';
+        });
+        
+        // Prevent form validation
+        profileForm.addEventListener('invalid', function(e) {
+            e.preventDefault();
+        }, true);
+    }
+});
+</script>
+{% endblock %}
