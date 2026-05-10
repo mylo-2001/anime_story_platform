@@ -66,12 +66,14 @@
             setButtonLoading(submitBtn, loading);
         }
 
-        const inputs = form.querySelectorAll('input, textarea, select, button');
-        inputs.forEach(input => {
-            if (input !== submitBtn) {
-                input.disabled = loading;
-            }
-        });
+        // Note: We use 'readonly' visual styling instead of 'disabled' because
+        // disabled inputs are NOT included in form data submission.
+        // This was breaking CSRF token transmission.
+        if (loading) {
+            form.classList.add('form-loading');
+        } else {
+            form.classList.remove('form-loading');
+        }
     }
 
     // AJAX loading wrapper

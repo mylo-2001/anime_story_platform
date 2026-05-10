@@ -1,0 +1,13 @@
+project-includes = ["backend"]
+python-interpreter = ".venv/Scripts/python.exe"
+search-path = [".", "backend"]
+site-package-path = [".venv/Lib/site-packages"]
+
+[errors]
+unexpected-keyword = false
+missing-attribute = false
+bad-argument-type = false
+not-iterable = false
+unsupported-operation = false
+deprecated = false
+bad-function-definition = false

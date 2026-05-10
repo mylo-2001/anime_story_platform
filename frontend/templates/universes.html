@@ -35,7 +35,7 @@
             {% endif %}
 
             <div class="universe-stats">
-                <span class="members-count">👥 {{ universe.members|length }} μέλη</span>
+                <span class="members-count" data-members-count="{{ universe.members|length }}">👥 {{ universe.members|length }} μέλη</span>
                 <span class="stories-count">📚 {{ universe.stories|length }} ιστορίες</span>
                 {% if not universe.is_public %}
                 <span class="private-badge">🔒 Ιδιωτικό</span>
@@ -51,7 +51,7 @@
                     {% if is_member %}
                     <span class="member-status">Μέλος</span>
                     {% else %}
-                    <button class="join-btn" data-universe-id="{{ universe.id }}" aria-label="Συμμετοχή στο σύμπαν {{ universe.name }}">
+                    <button class="join-btn" data-universe-id="{{ universe.id }}" data-is-public="{{ '1' if universe.is_public else '0' }}" aria-label="Συμμετοχή στο σύμπαν {{ universe.name }}">
                         <i class="fas fa-plus"></i> {% if universe.is_public %}Συμμετοχή{% else %}Αίτημα Συμμετοχής{% endif %}
                     </button>
                     {% endif %}
@@ -75,6 +75,62 @@
 document.addEventListener('DOMContentLoaded', function() {
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     
+    document.querySelectorAll('.join-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            const button = this;
+            const universeId = button.dataset.universeId;
+            const universeCard = button.closest('.universe-card');
+            const originalHTML = button.innerHTML;
+            button.disabled = true;
+
+            fetch('/join_universe/' + universeId, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json().then(data => ({ ok: response.ok, data })))
+            .then(({ ok, data }) => {
+                if (!ok || !data.success) {
+                    throw new Error(data.error || 'Join failed');
+                }
+
+                if (button.dataset.isPublic === '1') {
+                    const status = document.createElement('span');
+                    status.className = 'member-status';
+                    status.textContent = 'Μέλος';
+                    button.replaceWith(status);
+
+                    const membersCount = universeCard ? universeCard.querySelector('.members-count') : null;
+                    if (membersCount) {
+                        const nextCount = (parseInt(membersCount.dataset.membersCount || '0', 10) || 0) + 1;
+                        membersCount.dataset.membersCount = String(nextCount);
+                        membersCount.textContent = `👥 ${nextCount} μέλη`;
+                    }
+                } else {
+                    button.innerHTML = '<i class="fas fa-check"></i> Αίτημα στάλθηκε';
+                    button.disabled = true;
+                }
+
+                if (window.showNotification) {
+                    window.showNotification(data.message || 'Done.', 'success');
+                }
+            })
+            .catch(error => {
+                button.innerHTML = originalHTML;
+                button.disabled = false;
+                if (window.showNotification) {
+                    window.showNotification(error.message || 'Join failed', 'error');
+                }
+            });
+        }, true);
+    });
+
     // Handle join universe
     document.querySelectorAll('.join-btn').forEach(btn => {
         btn.addEventListener('click', function() {

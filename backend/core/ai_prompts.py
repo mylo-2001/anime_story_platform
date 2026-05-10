@@ -49,9 +49,15 @@ class AIPromptManager:
 
     def get_story_context(self, story) -> Dict:
         """Εξαγωγή σχετικού πλαισίου από αντικείμενο ιστορίας"""
+        chapters = sorted(story.chapters, key=lambda chapter: chapter.chapter_number) if story.chapters else []
+        chapter_text = "\n\n".join(
+            f"Chapter {chapter.chapter_number}: {chapter.title or ''}\n{chapter.content or ''}"
+            for chapter in chapters
+        ).strip()
+        story_content = chapter_text or story.content or story.summary or ""
         context = {
             'title': story.title,
-            'content': story.content,
+            'content': story_content,
             'characters': story.characters.split(',') if story.characters else [],
             'genres': story.story_types.split(',') if story.story_types else [],
             'universe': None,
@@ -64,7 +70,7 @@ class AIPromptManager:
 
         return context
 
-    def create_branching_prompt(self, story, style_key: str = None, num_options: int = 5) -> str:
+    def create_branching_prompt(self, story, style_key: Optional[str] = None, num_options: int = 5) -> str:
         """Δημιουργία βελτιωμένης προτροπής διακλάδωσης με ευαισθησία στο πλαίσιο"""
         context = self.get_story_context(story)
 
@@ -174,7 +180,7 @@ class AIPromptManager:
 
         return "\n".join(prompt_parts)
 
-    def create_suggestion_prompt(self, text: str, suggestion_type: str, context: Dict = None, selections: Dict = None, is_summary: bool = False, summary_context: str = None, previous_chapters: List = None) -> str:
+    def create_suggestion_prompt(self, text: str, suggestion_type: str, context: Optional[Dict] = None, selections: Optional[Dict] = None, is_summary: bool = False, summary_context: Optional[str] = None, previous_chapters: Optional[List] = None) -> str:
         """Δημιουργία βελτιωμένης προτροπής πρότασης με χρήση επιλογών χρήστη"""
         
         # Ειδική διαχείριση για ορθογραφικό έλεγχο - Πρέπει να είναι υπερβολικά απλό και άμεσο
@@ -555,7 +561,7 @@ class AIResponseCache:
 prompt_manager = AIPromptManager()
 response_cache = AIResponseCache()
 
-def get_cache_key(story_id: int, style: str = None, prompt_type: str = 'branching') -> str:
+def get_cache_key(story_id: int, style: Optional[str] = None, prompt_type: str = 'branching') -> str:
     """Δημιουργία κλειδιού cache για αιτήσεις AI"""
     key_parts = [str(story_id), prompt_type]
     if style:

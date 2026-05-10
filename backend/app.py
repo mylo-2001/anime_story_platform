@@ -149,7 +149,7 @@ def logout():
 def chapter_detail(story_id, chapter_number):
     return redirect(url_for('stories.chapter_detail', story_id=story_id, chapter_number=chapter_number))
 
-@app.route('/story/<int:story_id>', methods=['GET','POST'])
+@app.route('/story/<int:story_id>', methods=['GET'])
 def story_detail(story_id):
     return redirect(url_for('stories.story_detail', story_id=story_id))
 
@@ -159,7 +159,7 @@ def select_story_options():
 
 @app.route('/new_story', methods=['GET', 'POST'])
 def new_story():
-    return redirect(url_for('stories.new_story'))
+    return redirect(url_for('stories.new_story', **request.args))
 
 
 @app.route('/append_story/<int:story_id>', methods=['GET', 'POST'])

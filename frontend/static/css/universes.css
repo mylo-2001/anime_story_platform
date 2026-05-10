@@ -219,7 +219,7 @@ body.dark .no-universes {
 body.dark .universe-header h3,
 body.dark .universe-lore h4,
 body.dark .no-universes h3 {
-    color: var(--color-text-primary);
+    color: #f1f5f9 !important;
 }
 
 body.dark .universe-description p,
@@ -228,7 +228,7 @@ body.dark .universe-creator,
 body.dark .members-count,
 body.dark .stories-count,
 body.dark .no-universes p {
-    color: var(--color-text-secondary);
+    color: #cbd5e1 !important;
 }
 
 body.dark .universe-lore {

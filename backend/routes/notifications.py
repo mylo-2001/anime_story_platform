@@ -1,9 +1,9 @@
 from flask import Blueprint, render_template, jsonify
 from flask_login import login_required, current_user
 try:
-    from backend.core.models import db, Notification
+    from backend.core.models import db, Notification, User
 except ImportError:
-    from core.models import db, Notification
+    from core.models import db, Notification, User
 
 bp = Blueprint('notifications', __name__)
 
@@ -12,7 +12,16 @@ bp = Blueprint('notifications', __name__)
 def notifications():
     """Show user notifications"""
     user_notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.created_at.desc()).all()
-    return render_template('notifications.html', notifications=user_notifications)
+    requester_ids = {
+        notification.requester_user_id
+        for notification in user_notifications
+        if notification.requester_user_id
+    }
+    requester_users = {
+        user.id: user
+        for user in User.query.filter(User.id.in_(requester_ids)).all()
+    } if requester_ids else {}
+    return render_template('notifications.html', notifications=user_notifications, requester_users=requester_users)
 
 @bp.route('/mark_notification_read/<int:notification_id>', methods=['POST'])
 @login_required

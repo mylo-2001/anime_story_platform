@@ -2,8 +2,10 @@ from flask import Blueprint, render_template, jsonify
 from flask_login import login_required, current_user
 try:
     from backend.core.models import db, User, Story
+    from backend.core.notifications import create_notification
 except ImportError:
     from core.models import db, User, Story
+    from core.notifications import create_notification
 
 bp = Blueprint('social', __name__)
 
@@ -23,6 +25,12 @@ def follow_user(username):
             return jsonify({"success": False, "error": "Ακολουθείτε ήδη αυτόν τον χρήστη"}), 400
 
         current_user.follow(user_to_follow)
+        create_notification(
+            user_to_follow.id,
+            'follow',
+            f'Ο χρήστης {current_user.username} σας ακολούθησε.',
+            requester_user_id=current_user.id
+        )
         db.session.commit()
 
         return jsonify({
@@ -93,6 +101,14 @@ def favorite_story(story_id):
             return jsonify({"success": False, "error": "Η ιστορία είναι ήδη στα αγαπημένα σας"}), 400
 
         current_user.add_favorite(story)
+        if story.author.id != current_user.id:
+            create_notification(
+                story.author.id,
+                'favorite',
+                f'Ο χρήστης {current_user.username} έβαλε την ιστορία σας "{story.title}" στα αγαπημένα.',
+                story_id=story.id,
+                requester_user_id=current_user.id
+            )
         db.session.commit()
 
         return jsonify({

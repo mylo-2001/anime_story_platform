@@ -66,6 +66,15 @@ def not_found_error(error):
 @bp.app_errorhandler(CSRFError)
 def handle_csrf_error(e):
     logger.warning(f'CSRF error: {str(e)}, endpoint: {request.endpoint}, method: {request.method}')
+    is_ajax = (
+        request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+        or request.form.get('ajax') == '1'
+    )
+    if is_ajax:
+        return jsonify({
+            'success': False,
+            'error': 'Το αίτημά σας έληξε. Κάντε ανανέωση σελίδας και δοκιμάστε ξανά.'
+        }), 400
     flash('Το αίτημά σας έχει λήξει. Παρακαλώ ανανεώστε τη σελίδα και δοκιμάστε ξανά.', 'error')
     # Redirect to the same page if it's a GET request
     if request.method == 'GET':

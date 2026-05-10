@@ -19,6 +19,9 @@
 
         <form method="POST" class="story-form" novalidate>
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if universe %}
+            <input type="hidden" name="universe_id" value="{{ universe.id }}">
+            {% endif %}
           
             <div class="form-group">
                 <label for="title">

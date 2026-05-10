@@ -3,8 +3,10 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_login import login_required, current_user
 try:
     from backend.core.models import db, Universe, Story, UniverseMembership, User, Notification
+    from backend.core.notifications import create_notification
 except ImportError:
     from core.models import db, Universe, Story, UniverseMembership, User, Notification
+    from core.notifications import create_notification
 
 bp = Blueprint('universes', __name__)
 
@@ -74,40 +76,62 @@ def universe_detail(universe_id):
 def create_universe():
     """Create a new universe"""
     if request.method == 'POST':
-        name = request.form['name']
-        description = request.form['description']
-        lore = request.form.get('lore', '')
-        rules = request.form.get('rules', '')
+        from flask import current_app
+        name = request.form.get('name', '').strip()
+        description = request.form.get('description', '').strip()
+        lore = request.form.get('lore', '').strip()
+        rules = request.form.get('rules', '').strip()
         is_public = 'is_public' in request.form
+
+        current_app.logger.info(
+            "create_universe POST: user=%s name=%r desc_len=%d is_public=%s",
+            current_user.username, name, len(description), is_public
+        )
+
+        # Validation
+        if not name or len(name) < 3:
+            flash('Το όνομα του σύμπαντος πρέπει να έχει τουλάχιστον 3 χαρακτήρες.', 'error')
+            return redirect(url_for('universes.create_universe'))
+
+        if not description:
+            flash('Παρακαλώ συμπληρώστε την περιγραφή του σύμπαντος.', 'error')
+            return redirect(url_for('universes.create_universe'))
 
         # Check if universe name already exists
         existing = Universe.query.filter_by(name=name).first()
         if existing:
-            flash('Το όνομα του σύμπαντος υπάρχει ήδη')
+            flash('Το όνομα του σύμπαντος υπάρχει ήδη.', 'error')
             return redirect(url_for('universes.create_universe'))
 
-        universe = Universe(
-            name=name,
-            description=description,
-            creator_id=current_user.id,
-            is_public=is_public,
-            lore=lore,
-            rules=rules
-        )
-        db.session.add(universe)
-        db.session.commit()
+        try:
+            universe = Universe(
+                name=name,
+                description=description,
+                creator_id=current_user.id,
+                is_public=is_public,
+                lore=lore,
+                rules=rules
+            )
+            db.session.add(universe)
+            db.session.flush()  # Get universe.id without committing
 
-        # Add creator as admin member
-        membership = UniverseMembership(
-            universe_id=universe.id,
-            user_id=current_user.id,
-            role='admin'
-        )
-        db.session.add(membership)
-        db.session.commit()
+            # Add creator as admin member
+            membership = UniverseMembership(
+                universe_id=universe.id,
+                user_id=current_user.id,
+                role='admin'
+            )
+            db.session.add(membership)
+            db.session.commit()
 
-        flash('Το σύμπαν δημιουργήθηκε με επιτυχία!')
-        return redirect(url_for('universes.universe_detail', universe_id=universe.id))
+            current_app.logger.info("Universe created: id=%d name=%r", universe.id, name)
+            flash('Το σύμπαν δημιουργήθηκε με επιτυχία!', 'success')
+            return redirect(url_for('universes.universe_detail', universe_id=universe.id))
+        except Exception as e:
+            db.session.rollback()
+            current_app.logger.exception("Failed to create universe: %s", e)
+            flash(f'Σφάλμα κατά τη δημιουργία: {str(e)}', 'error')
+            return redirect(url_for('universes.create_universe'))
 
     return render_template('create_universe.html')
 
@@ -188,6 +212,14 @@ def join_universe(universe_id):
             role='member'
         )
         db.session.add(membership)
+        if universe.creator_id != current_user.id:
+            create_notification(
+                universe.creator_id,
+                'universe_member',
+                f'Ο χρήστης {current_user.username} έγινε μέλος του σύμπαντός σας "{universe.name}".',
+                universe_id=universe.id,
+                requester_user_id=current_user.id
+            )
         db.session.commit()
 
         return jsonify({'success': True, 'message': 'Γίνατε μέλος του σύμπαντος!'})

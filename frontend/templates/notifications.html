@@ -45,22 +45,46 @@
                         {% endif %}
                     </div>
                 </div>
+                {% set requester = requester_users.get(notification.requester_user_id) if notification.requester_user_id else None %}
 
                 {% if notification.resolved_universe_id and notification.type == 'universe_join_request' %}
                 <div class="notification-actions">
                     <a href="{{ url_for('universes.universe_detail', universe_id=notification.resolved_universe_id) }}" class="view-btn">Προβολή Σύμπαντος</a>
+                    {% if requester %}
+                    <a href="{{ url_for('users.profile', username=requester.username) }}" class="view-btn">Profile</a>
+                    {% endif %}
                     {% if not notification.read %}
                     <button class="join-approve-btn" data-notification-id="{{ notification.id }}">Έγκριση</button>
                     <button class="join-reject-btn" data-notification-id="{{ notification.id }}">Απόρριψη</button>
                     {% endif %}
                 </div>
-                {% elif notification.resolved_universe_id and notification.type == 'universe_join_response' %}
+                {% elif notification.resolved_universe_id and notification.type in ['universe_join_response', 'universe_member'] %}
                 <div class="notification-actions">
+                    {% if requester %}
+                    <a href="{{ url_for('users.profile', username=requester.username) }}" class="view-btn">Profile</a>
+                    {% endif %}
                     <a href="{{ url_for('universes.universe_detail', universe_id=notification.resolved_universe_id) }}" class="view-btn">Προβολή Σύμπαντος</a>
+                </div>
+                {% elif notification.resolved_universe_id and notification.type == 'universe_story' %}
+                <div class="notification-actions">
+                    <a href="{{ url_for('universes.universe_detail', universe_id=notification.resolved_universe_id) }}" class="view-btn">Universe</a>
+                    {% if notification.related_story_id %}
+                    <a href="{{ url_for('stories.story_detail', story_id=notification.related_story_id) }}" class="view-btn">Story</a>
+                    {% endif %}
+                    {% if requester %}
+                    <a href="{{ url_for('users.profile', username=requester.username) }}" class="view-btn">Profile</a>
+                    {% endif %}
                 </div>
                 {% elif notification.related_story_id %}
                 <div class="notification-actions">
+                    {% if requester %}
+                    <a href="{{ url_for('users.profile', username=requester.username) }}" class="view-btn">Profile</a>
+                    {% endif %}
                     <a href="{{ url_for('stories.story_detail', story_id=notification.related_story_id) }}" class="view-btn">Προβολή</a>
+                </div>
+                {% elif requester %}
+                <div class="notification-actions">
+                    <a href="{{ url_for('users.profile', username=requester.username) }}" class="view-btn">Profile</a>
                 </div>
                 {% endif %}
             </div>

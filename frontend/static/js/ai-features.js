@@ -63,8 +63,9 @@
 
       function requestAISuggestionNew(type) {
         const currentText = newContentTextarea.value.trim();
+        const storyId = newContentTextarea.dataset.storyId || '';
 
-        if (!currentText || currentText.length < 10) {
+        if ((!currentText || currentText.length < 10) && !(type === 'continue' && storyId)) {
           alert('Παρακαλώ γράψτε τουλάχιστον 10 χαρακτήρες για να λάβετε πρόταση AI.');
           return;
         }
@@ -97,8 +98,9 @@
           },
           credentials: 'same-origin',
           body: JSON.stringify({
-            text: currentText,
-            type: type
+            text: currentText || 'Continue this story from the latest chapter.',
+            type: type,
+            story_id: storyId
           })
         })
         .then(async response => {

@@ -10,9 +10,11 @@
   </div>
 
   <div class="profile-cover">
-    <div class="profile-avatar-tiktok">
+    <div class="profile-avatar-tiktok{% if user.profile_picture %} has-preview{% endif %}"{% if user.profile_picture %} role="button" tabindex="0" aria-label="View profile picture"{% endif %}>
       {% if user.profile_picture %}
-      <img src="{{ url_for('static', filename=user.profile_picture) }}" alt="{{ user.username }}">
+      {% set profile_image_version = range(1, 100000) | random %}
+      {% set profile_image_url = url_for('static', filename=user.profile_picture) ~ '?v=' ~ profile_image_version %}
+      <img src="{{ profile_image_url }}" alt="{{ user.username }}">
       {% else %}
       <span class="avatar-text">{{ user.username[0]|upper }}</span>
       {% endif %}
@@ -30,6 +32,34 @@
           <span class="xp-text">{{ user.xp }} XP</span>
         </div>
       </div>
+      {% if user.email or user.instagram_link or user.twitter_link or user.website %}
+      <div class="profile-social-links" aria-label="Social links">
+        {% if user.email %}
+        <a href="mailto:{{ user.email }}" class="profile-social-link" aria-label="Email">
+          <i class="fas fa-envelope"></i>
+          <span>{{ user.email }}</span>
+        </a>
+        {% endif %}
+        {% if user.instagram_link %}
+        <a href="{{ user.instagram_link }}" class="profile-social-link" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <i class="fab fa-instagram"></i>
+          <span>Instagram</span>
+        </a>
+        {% endif %}
+        {% if user.twitter_link %}
+        <a href="{{ user.twitter_link }}" class="profile-social-link" target="_blank" rel="noopener noreferrer" aria-label="Twitter/X">
+          <i class="fab fa-twitter"></i>
+          <span>Twitter/X</span>
+        </a>
+        {% endif %}
+        {% if user.website %}
+        <a href="{{ user.website }}" class="profile-social-link" target="_blank" rel="noopener noreferrer" aria-label="Website">
+          <i class="fas fa-globe"></i>
+          <span>Website</span>
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
     </div>
     <div class="profile-actions">
       {% if current_user.is_authenticated and current_user.id == user.id %}
@@ -177,6 +207,18 @@
 
 </div>
 
+{% if user.profile_picture %}
+<div class="profile-image-modal" id="profile-image-modal" hidden>
+  <button type="button" class="profile-image-modal-backdrop" aria-label="Close profile picture preview"></button>
+  <div class="profile-image-modal-dialog" role="dialog" aria-modal="true" aria-label="Profile picture preview">
+    <button type="button" class="profile-image-modal-close" aria-label="Close profile picture preview">
+      <i class="fas fa-times"></i>
+    </button>
+    <img src="{{ profile_image_url }}" alt="{{ user.username }}">
+  </div>
+</div>
+{% endif %}
+
 <script>
   document.addEventListener('DOMContentLoaded', function() {
     const xpFill = document.querySelector('.xp-fill');
@@ -192,6 +234,35 @@
       this.classList.add('active');
       document.getElementById(this.getAttribute('data-tab') + '-tab').classList.add('active');
     }));
+
+    const avatarPreviewBtn = document.querySelector('.profile-avatar-tiktok.has-preview');
+    const imageModal = document.getElementById('profile-image-modal');
+    if (avatarPreviewBtn && imageModal) {
+      const closeModal = () => {
+        imageModal.hidden = true;
+        document.body.classList.remove('profile-image-modal-open');
+        avatarPreviewBtn.focus();
+      };
+      const openModal = () => {
+        imageModal.hidden = false;
+        document.body.classList.add('profile-image-modal-open');
+        const closeBtn = imageModal.querySelector('.profile-image-modal-close');
+        if (closeBtn) closeBtn.focus();
+      };
+
+      avatarPreviewBtn.addEventListener('click', openModal);
+      avatarPreviewBtn.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openModal();
+        }
+      });
+      imageModal.querySelectorAll('.profile-image-modal-close, .profile-image-modal-backdrop')
+        .forEach((el) => el.addEventListener('click', closeModal));
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !imageModal.hidden) closeModal();
+      });
+    }
   });
 </script>
 {% endblock %}

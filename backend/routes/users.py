@@ -9,6 +9,25 @@ except ImportError:
 
 bp = Blueprint('users', __name__)
 
+def _normalize_profile_url(value, default_domain=None):
+    value = (value or '').strip()
+    if not value:
+        return ''
+
+    if default_domain and value.startswith('@'):
+        value = value[1:]
+
+    if default_domain and '/' not in value and '.' not in value:
+        return f'https://{default_domain}/{value}'
+
+    if value.startswith('//'):
+        return f'https:{value}'
+
+    if not value.startswith(('http://', 'https://')):
+        return f'https://{value}'
+
+    return value
+
 @bp.route('/profile/<username>')
 @login_required
 def profile(username):
@@ -65,9 +84,9 @@ def edit_profile():
     if request.method == 'POST':
         current_user.bio = request.form.get('bio', '').strip()
         current_user.email = request.form.get('email', '').strip()
-        current_user.instagram_link = request.form.get('instagram_link', '').strip()
-        current_user.twitter_link = request.form.get('twitter_link', '').strip()
-        current_user.website = request.form.get('website', '').strip()
+        current_user.instagram_link = _normalize_profile_url(request.form.get('instagram_link'), 'instagram.com')
+        current_user.twitter_link = _normalize_profile_url(request.form.get('twitter_link'), 'x.com')
+        current_user.website = _normalize_profile_url(request.form.get('website'))
 
         # Handle profile picture upload
         if 'profile_picture' in request.files:
@@ -92,9 +111,6 @@ def edit_profile():
                     # Or we should put it where app.static_folder is, but let's assume 'frontend/static/profile_pics' based on setup
                     # App static is configured as frontend/static in app.py
                     upload_folder = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'frontend', 'static', 'profile_pics')
-                    if not os.path.exists(upload_folder):
-                        # Try fallback if not in normal structure
-                        upload_folder = os.path.join('static', 'profile_pics')
                     os.makedirs(upload_folder, exist_ok=True)
 
                     # Validate file type

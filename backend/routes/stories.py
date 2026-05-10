@@ -12,17 +12,48 @@ try:
         db, User, Universe, UniverseMembership, Story, Comment, Rating,
         ChapterRating, Poll, Tag, StoryView, StoryChapter, Notification
     )
-    from backend.core.notifications import notify_followers
+    from backend.core.notifications import notify_followers, create_notification
     from backend.core.ai_prompts import prompt_manager, response_cache, get_cache_key
 except ImportError:
     from core.models import (
         db, User, Universe, UniverseMembership, Story, Comment, Rating,
         ChapterRating, Poll, Tag, StoryView, StoryChapter, Notification
     )
-    from core.notifications import notify_followers
+    from core.notifications import notify_followers, create_notification
     from core.ai_prompts import prompt_manager, response_cache, get_cache_key
 
 bp = Blueprint('stories', __name__)
+
+def _is_ajax_request():
+    return (
+        request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+        or request.form.get('ajax') == '1'
+    )
+
+
+def _expects_json_response():
+    accept_header = (request.headers.get('Accept') or '').lower()
+    return _is_ajax_request() or 'application/json' in accept_header
+
+def _request_user():
+    if current_user.is_authenticated:
+        return current_user
+    user_id = session.get('_user_id')
+    if not user_id:
+        return None
+    try:
+        return User.query.get(int(user_id))
+    except (TypeError, ValueError):
+        return None
+
+def _can_continue_story(story, user):
+    if story.author.id == user.id:
+        return True
+    if not story.is_collaborative:
+        return False
+    if story.collaborators.count() == 0:
+        return True
+    return story.collaborators.filter(User.id == user.id).first() is not None
 
 @bp.route('/story/<int:story_id>/chapter/<int:chapter_number>')
 def chapter_detail(story_id, chapter_number):
@@ -80,51 +111,95 @@ def story_detail(story_id):
     first_chapter = StoryChapter.query.filter_by(story_id=story_id).order_by(StoryChapter.chapter_number).first()
     total_chapters = StoryChapter.query.filter_by(story_id=story_id).count()
 
-    if request.method == 'POST' and current_user.is_authenticated:
+    active_user = _request_user() if request.method == 'POST' else None
+
+    if request.method == 'POST' and active_user:
         action = request.form.get('action')
+        is_ajax = _expects_json_response()
         if action == 'like':
-            if current_user.has_liked(story):
-                current_user.remove_like(story)
-                story.likes -= 1
+            if active_user.has_liked(story):
+                active_user.remove_like(story)
+                story.likes = max(0, (story.likes or 0) - 1)
                 db.session.commit()
+                if is_ajax:
+                    return jsonify({
+                        "success": True,
+                        "liked": False,
+                        "likes": story.likes,
+                        "message": "Like removed"
+                    })
                 flash('Αφαιρέσατε το like από την ιστορία!')
             else:
-                current_user.add_like(story)
-                story.likes += 1
+                active_user.add_like(story)
+                story.likes = (story.likes or 0) + 1
+                if story.author.id != active_user.id:
+                    create_notification(
+                        story.author.id,
+                        'like',
+                        f'Ο χρήστης {active_user.username} πάτησε like στην ιστορία σας "{story.title}".',
+                        story_id=story.id,
+                        requester_user_id=active_user.id
+                    )
                 db.session.commit()
+                if is_ajax:
+                    return jsonify({
+                        "success": True,
+                        "liked": True,
+                        "likes": story.likes,
+                        "message": "Liked"
+                    })
                 flash('Σας άρεσε η ιστορία!')
         elif action == 'comment':
             comment_text = request.form.get('comment', '').strip()
             from flask import current_app
-            current_app.logger.info(f"Comment submission - text: '{comment_text[:50]}...', user: {current_user.username}, story_id: {story_id}")
+            current_app.logger.info(f"Comment submission - text: '{comment_text[:50]}...', user: {active_user.username}, story_id: {story_id}")
             if comment_text:
                 try:
                     comment = Comment(
                         text=comment_text,
-                        author=current_user,
+                        author=active_user,
                         story=story
                     )
                     db.session.add(comment)
                     db.session.commit()
 
                     # Award XP for commenting
-                    current_user.xp += 10
-                    current_user.update_level()
-                    current_user.check_award_badges()
+                    active_user.xp += 10
+                    active_user.update_level()
+                    active_user.check_award_badges()
                     db.session.commit()
 
                     from flask import current_app
-                    current_app.logger.info(f"Comment added successfully by {current_user.username}")
+                    current_app.logger.info(f"Comment added successfully by {active_user.username}")
+                    if is_ajax:
+                        return jsonify({
+                            "success": True,
+                            "message": "Το σχόλιό σας δημοσιεύτηκε επιτυχώς!",
+                            "comment": {
+                                "text": comment.text,
+                                "author": active_user.username
+                            }
+                        })
                     flash('Το σχόλιό σας δημοσιεύτηκε επιτυχώς!')
                     return redirect(url_for('stories.story_detail', story_id=story_id))
                 except Exception as e:
                     from flask import current_app
                     current_app.logger.error(f"Error adding comment: {str(e)}")
                     db.session.rollback()
+                    if is_ajax:
+                        return jsonify({
+                            "success": False,
+                            "error": "Σφάλμα κατά τη δημοσίευση του σχολίου. Παρακαλώ δοκιμάστε ξανά."
+                        }), 500
                     flash('Σφάλμα κατά τη δημοσίευση του σχολίου. Παρακαλώ δοκιμάστε ξανά.', 'error')
             else:
                 from flask import current_app
-                current_app.logger.warning(f"Empty comment submitted by {current_user.username}")
+                current_app.logger.warning(f"Empty comment submitted by {active_user.username}")
+                if is_ajax:
+                    return jsonify({
+                        "success": False,
+                        "error": "Το σχόλιο δεν μπορεί να είναι κενό."
+                    }), 400
                 flash('Το σχόλιο δεν μπορεί να είναι κενό.', 'error')
         elif action == 'rate':
             rating = request.form.get('rating')
@@ -133,7 +208,7 @@ def story_detail(story_id):
                 if 1 <= rating <= 10:
                     # Check if user already rated this story
                     existing_rating = Rating.query.filter_by(
-                        user_id=current_user.id,
+                        user_id=active_user.id,
                         story_id=story_id
                     ).first()
 
@@ -147,16 +222,35 @@ def story_detail(story_id):
                         # Add new rating
                         new_rating = Rating(
                             rating=rating,
-                            user=current_user,
+                            user=active_user,
                             story=story
                         )
                         db.session.add(new_rating)
                         story.rating_count += 1
                         story.rating = ((story.rating * (story.rating_count - 1)) + rating) / story.rating_count
 
+                    if story.author.id != active_user.id:
+                        create_notification(
+                            story.author.id,
+                            'rating',
+                            f'Η ιστορία σας "{story.title}" βαθμολογήθηκε με {rating}/10 από τον χρήστη {active_user.username}. Συνολικά: {story.rating_count} αξιολογήσεις.',
+                            story_id=story.id,
+                            requester_user_id=active_user.id
+                        )
+
                     db.session.commit()
+                    if is_ajax:
+                        return jsonify({
+                            "success": True,
+                            "rating": round(story.rating or 0, 1),
+                            "rating_count": story.rating_count,
+                            "user_rating": rating,
+                            "message": "Rating saved"
+                        })
                     flash(f'Βαθμολογήσατε την ιστορία με {rating}/10!')
                     return redirect(url_for('stories.story_detail', story_id=story_id))
+            if is_ajax:
+                return jsonify({"success": False, "error": "Invalid rating"}), 400
         elif action == 'rate_chapter':
             chapter_id = request.form.get('chapter_id', type=int)
             rating = request.form.get('chapter_rating')
@@ -167,7 +261,7 @@ def story_detail(story_id):
                     if chapter:
                         # Check if user already rated this chapter
                         existing_rating = ChapterRating.query.filter_by(
-                            user_id=current_user.id,
+                            user_id=active_user.id,
                             chapter_id=chapter_id
                         ).first()
 
@@ -177,7 +271,7 @@ def story_detail(story_id):
                             # Add new chapter rating
                             new_rating = ChapterRating(
                                 rating=rating,
-                                user=current_user,
+                                user=active_user,
                                 chapter=chapter
                             )
                             db.session.add(new_rating)
@@ -191,18 +285,22 @@ def story_detail(story_id):
                 if vote in ['option_a', 'option_b']:
                     # Check if user already voted
                     voters_list = json.loads(story.poll.voters) if story.poll.voters else []
-                    if current_user.id not in voters_list:
+                    if active_user.id not in voters_list:
                         if vote == 'option_a':
                             story.poll.votes_a += 1
                         else:
                             story.poll.votes_b += 1
-                        voters_list.append(current_user.id)
+                        voters_list.append(active_user.id)
                         story.poll.voters = json.dumps(voters_list)
                         db.session.commit()
                         flash('Η ψήφος σας καταχωρήθηκε!')
                     else:
                         flash('Έχετε ήδη ψηφίσει σε αυτή τη δημοσκόπηση!')
                     return redirect(url_for('stories.story_detail', story_id=story_id))
+        if is_ajax:
+            return jsonify({"success": False, "error": "Invalid story action"}), 400
+    elif request.method == 'POST' and _is_ajax_request():
+        return jsonify({"success": False, "error": "Please log in again before rating."}), 401
     return render_template('story.html', story=story, first_chapter=first_chapter, total_chapters=total_chapters)
 
 @bp.route('/select_story_options', methods=['GET', 'POST'])
@@ -210,6 +308,22 @@ def story_detail(story_id):
 def select_story_options():
     # Ensure session is permanent for CSRF token validation
     session.permanent = True
+    requested_universe = None
+    requested_universe_id = request.args.get('universe_id', type=int)
+    if requested_universe_id:
+        requested_universe = Universe.query.get(requested_universe_id)
+        has_universe_access = bool(
+            requested_universe and (
+                requested_universe.is_public or
+                requested_universe.creator_id == current_user.id or
+                UniverseMembership.query.filter_by(
+                    universe_id=requested_universe.id,
+                    user_id=current_user.id
+                ).first()
+            )
+        )
+        if not has_universe_access:
+            requested_universe = None
     if request.method == 'POST':
         selections = {
             'story_types': request.form.get('story_types', '').strip(),
@@ -231,7 +345,8 @@ def select_story_options():
     return render_template(
         'select_story_options.html',
         preselect_collab=preselect_collab,
-        available_universes=available_universes
+        available_universes=available_universes,
+        universe=requested_universe
     )
 
 @bp.route('/new_story', methods=['GET', 'POST'])
@@ -239,6 +354,9 @@ def select_story_options():
 def new_story():
     selections = session.get('story_selections')
     if not selections:
+        universe_id = request.args.get('universe_id')
+        if universe_id:
+            return redirect(url_for('stories.select_story_options', universe_id=universe_id))
         return redirect(url_for('stories.select_story_options'))
     universe_id = request.args.get('universe_id')
     universe = None
@@ -250,6 +368,11 @@ def new_story():
             UniverseMembership.query.filter_by(universe_id=universe.id, user_id=current_user.id).first()
         ):
             universe = None  # Don't pre-select if not a member
+        elif universe:
+            selections['universe_id'] = str(universe.id)
+            session['story_selections'] = selections
+    elif selections.get('universe_id'):
+        universe = Universe.query.get(int(selections.get('universe_id')))
 
     if request.method == 'POST':
         title = request.form['title']
@@ -368,6 +491,15 @@ def new_story():
                 message=f'Δημιουργήσατε την ιστορία "{story.title}" στο σύμπαν "{universe.name}"! (+{total_xp} XP)'
             )
             db.session.add(notification)
+            if universe and universe.creator_id != current_user.id:
+                create_notification(
+                    universe.creator_id,
+                    'universe_story',
+                    f'Ο χρήστης {current_user.username} δημιούργησε μια νέα ιστορία στο σύμπαν σας "{universe.name}": "{story.title}".',
+                    story_id=story.id,
+                    universe_id=universe.id,
+                    requester_user_id=current_user.id
+                )
 
         # Notify followers about new story
         notify_followers(
@@ -384,7 +516,8 @@ def new_story():
                     user_id=collaborator.id,
                     type='collaboration_invite',
                     message=f'Ο {current_user.username} σας προσκάλεσε να συνεργαστείτε στην ιστορία "{story.title}"',
-                    related_story_id=story.id
+                    related_story_id=story.id,
+                    requester_user_id=current_user.id
                 )
                 db.session.add(notification)
 
@@ -424,8 +557,7 @@ def append_story(story_id):
     story = Story.query.get_or_404(story_id)
 
     # Check permissions
-    is_collaborator = current_user in story.collaborators.all() if story.is_collaborative else False
-    if story.author.id != current_user.id and not (story.is_collaborative and is_collaborator):
+    if not _can_continue_story(story, current_user):
         flash('Μπορείτε να συνεχίσετε μόνο τις δικές σας ιστορίες ή συνεργατικές ιστορίες στις οποίες είστε συνεργάτης!')
         return redirect(url_for('stories.story_detail', story_id=story_id))
 
@@ -510,8 +642,7 @@ def continue_story(story_id):
         story = Story.query.get_or_404(story_id)
 
         # Check if user can continue the story (author or collaborative)
-        is_collaborator = current_user in story.collaborators.all() if story.is_collaborative else False
-        if story.author.id != current_user.id and not (story.is_collaborative and is_collaborator):
+        if not _can_continue_story(story, current_user):
             return jsonify({"error": "Μπορείτε να συνεχίσετε μόνο τις δικές σας ιστορίες ή συνεργατικές ιστορίες στις οποίες είστε συνεργάτης!", "success": False}), 403
 
         # Get style parameter from request (optional)
@@ -609,8 +740,7 @@ def choose_branch(story_id):
         story = Story.query.get_or_404(story_id)
 
         # Check if user can continue the story (author or collaborative)
-        is_collaborator = current_user in story.collaborators.all() if story.is_collaborative else False
-        if story.author.id != current_user.id and not (story.is_collaborative and is_collaborator):
+        if not _can_continue_story(story, current_user):
             return jsonify({"error": "Δεν μπορείτε να επιλέξετε διακλάδωση για αυτή την ιστορία!", "success": False}), 403
 
         selected_option = request.form.get('selected_option')
@@ -831,7 +961,11 @@ def ai_suggestion():
                         universe_id=universe_id_int,
                         user_id=current_user.id
                     ).first()
-                    if not membership:
+                    if not (
+                        universe.is_public or
+                        universe.creator_id == current_user.id or
+                        membership
+                    ):
                         universe = None
             except (ValueError, TypeError):
                 universe = None

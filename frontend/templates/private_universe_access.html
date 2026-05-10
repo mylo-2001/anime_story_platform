@@ -71,6 +71,40 @@ document.addEventListener('DOMContentLoaded', function() {
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
     if (joinBtn) {
+        joinBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            const originalText = joinBtn.textContent;
+            joinBtn.disabled = true;
+
+            fetch('/join_universe/{{ universe.id }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json().then(data => ({ ok: response.ok, data })))
+            .then(({ ok, data }) => {
+                if (!ok || !data.success) {
+                    throw new Error(data.error || 'Request failed');
+                }
+                joinBtn.textContent = 'Το αίτημα έχει σταλεί';
+                joinBtn.disabled = true;
+                if (window.showNotification) {
+                    window.showNotification(data.message || 'Done.', 'success');
+                }
+            })
+            .catch(error => {
+                joinBtn.textContent = originalText;
+                joinBtn.disabled = false;
+                if (window.showNotification) {
+                    window.showNotification(error.message || 'Request failed', 'error');
+                }
+            });
+        }, true);
+
         joinBtn.addEventListener('click', function() {
             fetch('/join_universe/{{ universe.id }}', {
                 method: 'POST',

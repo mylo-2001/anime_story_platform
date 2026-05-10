@@ -17,7 +17,7 @@
                 </div>
                 <div class="story-stats">
                     <span class="story-date">{{ story.created_at.strftime('%d/%m/%Y') if story.created_at else 'Πρόσφατα' }}</span>
-                    <span class="story-rating">⭐ {{ story.rating or 'N/A' }}</span>
+                    <span class="story-rating">⭐ <span class="story-rating-value">{{ "%.1f"|format(story.rating) if story.rating_count else 'N/A' }}</span></span>
                     <div class="story-types-container">
                         <button class="types-trigger" id="types-trigger-{{ story.id }}">
                             <i class="fas fa-tags"></i> Types ({{ story.story_types.split(', ')|length }})
@@ -133,6 +133,9 @@
                     {% if current_user.is_authenticated %}
                         {% set is_collaborator = current_user in story.collaborators.all() %}
                         {% if story.author.id == current_user.id or is_collaborator or story.collaborators.count() == 0 %}
+                            <a href="{{ url_for('stories.append_story', story_id=story.id) }}" class="continue-btn" aria-label="Continue story">
+                                <i class="fas fa-plus"></i> Συνέχισε την Ιστορία
+                            </a>
                             <button type="button" id="generate-branches" class="continue-btn" aria-label="Δημιουργία διακλαδώσεων">
                                 <i class="fas fa-code-branch"></i> Δημιουργία Διακλαδώσεων
                             </button>
@@ -165,7 +168,7 @@
         </div>
         {% endif %}
 
-            {% if current_user.is_authenticated and current_user.id == story.author.id %}
+            {% if current_user.is_authenticated and current_user.id == story.author.id and not story.is_collaborative %}
             <a href="{{ url_for('stories.append_story', story_id=story.id) }}" class="action-btn primary" aria-label="Συνέχισε την ιστορία">
                 <i class="fas fa-plus"></i> Συνέχισε την Ιστορία
             </a>
@@ -178,6 +181,7 @@
             <div class="like-section">
                 <form method="POST" action="{{ url_for('stories.story_detail', story_id=story.id) }}" class="like-form inline" novalidate>
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="ajax" value="1">
                     <input type="hidden" name="action" value="like">
                     <button type="submit" class="like-btn{% if current_user.has_liked(story) %} liked{% endif %}" aria-label="Like αυτή την ιστορία">
                         <i class="fas fa-heart"></i> {% if current_user.has_liked(story) %}Αρέσει{% else %}Like{% endif %} ({{ story.likes }})
@@ -198,6 +202,7 @@
             <div class="rating-section">
                 <form method="POST" action="{{ url_for('stories.story_detail', story_id=story.id) }}" class="rating-form inline" novalidate>
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="ajax" value="1">
                     <input type="hidden" name="action" value="rate">
                     <label>Βαθμολογία:</label>
                     <select id="story_rating_select" name="rating" class="rating-select" aria-label="Rate this story">
@@ -296,6 +301,125 @@ document.addEventListener('DOMContentLoaded', function() {
     const branchOptions = document.getElementById('branch-options');
     const cancelBranchBtn = document.getElementById('cancel-branch');
     const storyId = Number("{{ story.id }}");
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+    function readJsonResponse(response) {
+        const contentType = response.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+            return response.json().then(data => ({ ok: response.ok, data }));
+        }
+        return response.text().then((text) => {
+            const looksLikeHtml = /<!doctype|<html/i.test(text || '');
+            if (response.ok && looksLikeHtml) {
+                return {
+                    ok: true,
+                    data: {
+                        success: true,
+                        requiresReload: true
+                    }
+                };
+            }
+            return {
+                ok: false,
+                data: {
+                    success: false,
+                    error: response.status === 401 || response.redirected
+                        ? 'Η σύνδεσή σας έληξε. Συνδεθείτε ξανά και δοκιμάστε τη βαθμολόγηση.'
+                        : 'Server returned a page instead of JSON. Please refresh and try again.'
+                }
+            };
+        });
+    }
+
+    const likeForm = document.querySelector('.like-form');
+    if (likeForm) {
+        likeForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const button = this.querySelector('.like-btn');
+            if (!button) return;
+
+            const originalHTML = button.innerHTML;
+            button.disabled = true;
+
+            fetch(this.getAttribute('action'), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: new FormData(this),
+                credentials: 'same-origin'
+            })
+            .then(readJsonResponse)
+            .then(({ ok, data }) => {
+                if (!ok || !data.success) {
+                    throw new Error(data.error || 'Like failed');
+                }
+                if (data.requiresReload) {
+                    window.location.reload();
+                    return;
+                }
+                window.location.reload();
+            })
+            .catch(error => {
+                button.innerHTML = originalHTML;
+                showMessage(error.message || 'Δεν ήταν δυνατό το like.', 'error');
+                setTimeout(() => window.location.reload(), 600);
+            })
+            .finally(() => {
+                button.disabled = false;
+            });
+        });
+    }
+
+    const ratingForm = document.querySelector('.rating-form');
+    if (ratingForm) {
+        ratingForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const button = this.querySelector('.rate-btn');
+            const select = this.querySelector('select[name="rating"]');
+            const ratingValue = select ? select.value : '';
+
+            if (!ratingValue) {
+                showMessage('Επιλέξτε βαθμό πρώτα.', 'error');
+                return;
+            }
+
+            if (button) button.disabled = true;
+            const formData = new FormData(this);
+            formData.append('ajax', '1');
+
+            fetch(this.getAttribute('action'), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: formData,
+                credentials: 'same-origin'
+            })
+            .then(readJsonResponse)
+            .then(({ ok, data }) => {
+                if (!ok || !data.success) {
+                    throw new Error(data.error || 'Rating failed');
+                }
+                if (data.requiresReload) {
+                    window.location.reload();
+                    return;
+                }
+                window.location.reload();
+            })
+            .catch(error => {
+                showMessage(error.message || 'Δεν ήταν δυνατή η βαθμολόγηση.', 'error');
+                setTimeout(() => window.location.reload(), 600);
+            })
+            .finally(() => {
+                if (button) button.disabled = false;
+            });
+        });
+    }
 
     favoriteBtns.forEach(btn => {
         btn.addEventListener('click', function() {
@@ -494,7 +618,7 @@ document.addEventListener('DOMContentLoaded', function() {
             button.innerHTML = '⏳ Επεξεργασία...';
             button.disabled = true;
             
-            fetch(this.action, {
+            fetch(this.getAttribute('action'), {
                 method: 'POST',
                 headers: {
                     'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
@@ -562,7 +686,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const formData = new FormData(this);
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             
-            fetch(this.action, {
+            fetch(this.getAttribute('action'), {
                 method: 'POST',
                 headers: {
                     'X-CSRFToken': csrfToken
@@ -607,147 +731,61 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Ensure comment form submits properly
+    // Handle comment submit via AJAX (no page refresh)
     const commentForm = document.querySelector('.comment-form');
     if (commentForm) {
-        // Get story_id from data attribute or hidden input
-        const storyId = commentForm.getAttribute('data-story-id') || commentForm.querySelector('input[name="story_id"]')?.value;
-        const originalAction = commentForm.getAttribute('action');
-        
-        // Build correct action URL if needed
-        let correctAction = originalAction;
-        if (storyId && (!originalAction || originalAction.includes('[object'))) {
-            correctAction = `/story/${storyId}`;
-            commentForm.setAttribute('action', correctAction);
-        }
-        
-        console.log('Comment form setup - story_id:', storyId);
-        console.log('Comment form original action:', originalAction);
-        console.log('Comment form correct action:', correctAction);
-        
-        // Remove all required attributes to prevent browser validation
-        const inputs = commentForm.querySelectorAll('input, textarea, select');
-        inputs.forEach(input => {
-            input.removeAttribute('required');
-            if (input.required !== undefined) {
-                input.required = false;
+        commentForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const commentTextarea = commentForm.querySelector('textarea[name="comment"]');
+            const commentText = commentTextarea ? commentTextarea.value.trim() : '';
+            if (!commentText) {
+                showMessage('Παρακαλώ εισάγετε ένα σχόλιο.', 'error');
+                return;
             }
-            input.addEventListener('invalid', function(e) {
-                e.preventDefault();
-                this.setCustomValidity('');
+
+            const submitButton = commentForm.querySelector('button[type="submit"]');
+            const originalButtonHtml = submitButton ? submitButton.innerHTML : '';
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Αποστολή...';
+            }
+
+            const formData = new FormData(commentForm);
+            formData.append('ajax', '1');
+
+            fetch(commentForm.getAttribute('action'), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: formData,
+                credentials: 'same-origin'
+            })
+            .then(readJsonResponse)
+            .then(({ ok, data }) => {
+                if (!ok || !data.success) {
+                    throw new Error(data.error || 'Δεν ήταν δυνατή η δημοσίευση σχολίου.');
+                }
+                if (data.requiresReload) {
+                    window.location.reload();
+                    return;
+                }
+                window.location.reload();
+            })
+            .catch(error => {
+                showMessage(error.message || 'Δεν ήταν δυνατή η δημοσίευση σχολίου.', 'error');
+                setTimeout(() => window.location.reload(), 600);
+            })
+            .finally(() => {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = originalButtonHtml;
+                }
             });
         });
-        
-        // Remove error classes from form groups
-        const formGroups = commentForm.querySelectorAll('.form-group');
-        formGroups.forEach(group => {
-            group.classList.remove('has-error', 'has-success');
-        });
-        
-        // Hide all error messages
-        const errorMessages = commentForm.querySelectorAll('.form-error-message');
-        errorMessages.forEach(msg => {
-            msg.style.display = 'none';
-        });
-        
-        // Prevent form validation
-        commentForm.addEventListener('invalid', function(e) {
-            e.preventDefault();
-        }, true);
-        
-        // Add click handler to submit button - handle submission directly
-        const submitButton = commentForm.querySelector('button[type="submit"]');
-        if (submitButton) {
-            submitButton.addEventListener('click', function(e) {
-                console.log('Submit button clicked!');
-                
-                const commentTextarea = commentForm.querySelector('textarea[name="comment"]');
-                const commentText = commentTextarea ? commentTextarea.value.trim() : '';
-                const csrfTokenInput = commentForm.querySelector('input[name="csrf_token"]');
-                const csrfToken = csrfTokenInput ? csrfTokenInput.value : '';
-                
-                console.log('Comment text:', commentText);
-                console.log('CSRF token exists:', !!csrfToken);
-                
-                if (!commentText) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    alert('Παρακαλώ εισάγετε ένα σχόλιο.');
-                    return false;
-                }
-                
-                if (!csrfToken) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    alert('Σφάλμα: Το CSRF token λείπει. Παρακαλώ ανανεώστε τη σελίδα και δοκιμάστε ξανά.');
-                    return false;
-                }
-                
-                // Ensure action is correct
-                if (correctAction) {
-                    commentForm.setAttribute('action', correctAction);
-                    console.log('Action set to:', correctAction);
-                }
-                
-                // Allow form to submit normally - don't prevent default
-                console.log('Allowing form to submit...');
-            }, true); // Use capture phase to run FIRST
-        }
-        
-        // Add simple submit handler that ensures form submits - MUST run FIRST
-        commentForm.addEventListener('submit', function(e) {
-            console.log('=== COMMENT FORM SUBMIT HANDLER TRIGGERED ===');
-            console.log('Comment form submitting...');
-            
-            // ALWAYS ensure action is correct before submission
-            const currentAction = this.getAttribute('action');
-            if (correctAction && (currentAction !== correctAction || currentAction.includes('[object') || !currentAction.includes('/story/'))) {
-                console.log('Fixing action before submit:', currentAction, '->', correctAction);
-                this.setAttribute('action', correctAction);
-            }
-            
-            console.log('Form action:', this.getAttribute('action'));
-            console.log('Form method:', this.getAttribute('method'));
-            
-            const commentTextarea = this.querySelector('textarea[name="comment"]');
-            const commentText = commentTextarea ? commentTextarea.value.trim() : '';
-            console.log('Comment text:', commentText);
-            
-            const actionInput = this.querySelector('input[name="action"]');
-            const action = actionInput ? actionInput.value : '';
-            console.log('Action:', action);
-            
-            const csrfTokenInput = this.querySelector('input[name="csrf_token"]');
-            const csrfToken = csrfTokenInput ? csrfTokenInput.value : '';
-            console.log('CSRF token exists:', !!csrfTokenInput);
-            console.log('CSRF token value:', csrfToken ? csrfToken.substring(0, 20) + '...' : 'MISSING');
-            
-            if (!csrfToken) {
-                console.log('ERROR: CSRF token missing!');
-                e.preventDefault();
-                e.stopPropagation(); // Stop other handlers
-                alert('Σφάλμα: Το CSRF token λείπει. Παρακαλώ ανανεώστε τη σελίδα και δοκιμάστε ξανά.');
-                return false;
-            }
-            
-            if (!commentText) {
-                console.log('ERROR: Comment text is empty!');
-                e.preventDefault();
-                e.stopPropagation(); // Stop other handlers
-                alert('Παρακαλώ εισάγετε ένα σχόλιο.');
-                return false;
-            }
-            
-            // Final check - ensure action is correct RIGHT BEFORE submission
-            if (correctAction) {
-                this.setAttribute('action', correctAction);
-                console.log('Final action check:', this.getAttribute('action'));
-            }
-            
-            // Don't prevent default - allow form to submit normally
-            console.log('Allowing form submission to:', this.getAttribute('action'));
-            console.log('=== END COMMENT FORM SUBMIT HANDLER ===');
-        }, { once: false, capture: true }); // Use capture phase to run FIRST
     }
     
     // Remove all required attributes to prevent browser validation for other forms
