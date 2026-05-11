@@ -42,3 +42,45 @@ def notify_followers(user, notification_type, message, story_id=None):
     except Exception as e:
         db.session.rollback()
         logger.error("Error sending notifications to followers: %s", e)
+
+
+def notify_new_chapter(story, writer, chapter_title):
+    """
+    Ειδοποιεί για νέο κεφάλαιο: τον συγγραφέα της ιστορίας (αν δεν είναι ο writer),
+    τους υπόλοιπους συνεργάτες, και τους followers του συγγραφέα.
+    Το μήνυμα αποδίδει το κεφάλαιο στον χρήστη writer (όποιος έγραψε πραγματικά).
+    """
+    msg = (
+        f'Ο {writer.username} πρόσθεσε νέο κεφάλαιο στην ιστορία "{story.title}": "{chapter_title}"'
+    )
+    story_id = story.id
+    recipient_ids = set()
+
+    if story.author.id != writer.id:
+        recipient_ids.add(story.author.id)
+
+    if getattr(story, "is_collaborative", False):
+        for collab in story.collaborators.all():
+            if collab.id != writer.id:
+                recipient_ids.add(collab.id)
+
+    for follower in story.author.followers.all():
+        if follower.id != writer.id:
+            recipient_ids.add(follower.id)
+
+    if not recipient_ids:
+        return
+
+    try:
+        for uid in recipient_ids:
+            create_notification(
+                uid,
+                "new_chapter",
+                msg,
+                story_id=story_id,
+                requester_user_id=writer.id,
+            )
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        logger.error("Error notifying new chapter: %s", e)

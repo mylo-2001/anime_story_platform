@@ -4,22 +4,24 @@ Story Management Routes - Story CRUD, AI features, favorites
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, jsonify
 from flask_login import login_required, current_user
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 import json
 import re
+from sqlalchemy import func
 from google import genai
 try:
     from backend.core.models import (
         db, User, Universe, UniverseMembership, Story, Comment, Rating,
         ChapterRating, Poll, Tag, StoryView, StoryChapter, Notification
     )
-    from backend.core.notifications import notify_followers, create_notification
+    from backend.core.notifications import notify_followers, create_notification, notify_new_chapter
     from backend.core.ai_prompts import prompt_manager, response_cache, get_cache_key
 except ImportError:
     from core.models import (
         db, User, Universe, UniverseMembership, Story, Comment, Rating,
         ChapterRating, Poll, Tag, StoryView, StoryChapter, Notification
     )
-    from core.notifications import notify_followers, create_notification
+    from core.notifications import notify_followers, create_notification, notify_new_chapter
     from core.ai_prompts import prompt_manager, response_cache, get_cache_key
 
 bp = Blueprint('stories', __name__)
@@ -602,13 +604,8 @@ def append_story(story_id):
             current_user.update_level()
             current_user.check_award_badges()
 
-            # Notify followers about new chapter
-            notify_followers(
-                story.author,
-                'new_chapter',
-                f'Ο {story.author.username} πρόσθεσε νέο κεφάλαιο στην ιστορία "{story.title}": "{chapter.title}"',
-                story.id
-            )
+            # Notify author, collaborators, and author's followers (correct writer name)
+            notify_new_chapter(story, current_user, chapter.title)
 
             db.session.commit()
 
@@ -770,13 +767,8 @@ def choose_branch(story_id):
         current_user.update_level()
         current_user.check_award_badges()
 
-        # Notify followers about new chapter (branch)
-        notify_followers(
-            story.author,
-            'new_chapter',
-            f'Ο {story.author.username} πρόσθεσε νέο κεφάλαιο στην ιστορία "{story.title}": "{chapter_title}"',
-            story.id
-        )
+        # Notify author, collaborators, and followers (branch chapter; correct writer)
+        notify_new_chapter(story, current_user, chapter_title)
 
         db.session.commit()
 
@@ -827,12 +819,49 @@ def story_stats(story_id):
     # Get view statistics over time (simplified)
     views = StoryView.query.filter_by(story_id=story_id).count()
 
+    unique_logged = (
+        db.session.query(func.count(func.distinct(StoryView.user_id)))
+        .filter(StoryView.story_id == story_id, StoryView.user_id.isnot(None))
+        .scalar()
+        or 0
+    )
+    anon_views = StoryView.query.filter(
+        StoryView.story_id == story_id, StoryView.user_id.is_(None)
+    ).count()
+    unique_viewers = int(unique_logged) + (1 if anon_views else 0)
+
+    avg_rating = float(story.rating or 0.0) if (story.rating_count or 0) > 0 else (
+        sum(r.rating for r in ratings) / len(ratings) if ratings else 0.0
+    )
+
+    view_rows = StoryView.query.filter_by(story_id=story_id).all()
+    times = [v.time_spent for v in view_rows if (v.time_spent or 0) > 0]
+    avg_time = (sum(times) / len(times)) if times else 0.0
+
+    top_rows = (
+        db.session.query(User, func.count(Comment.id).label("cnt"))
+        .join(Comment, User.id == Comment.user_id)
+        .filter(Comment.story_id == story_id)
+        .group_by(User.id)
+        .order_by(func.count(Comment.id).desc())
+        .limit(8)
+        .all()
+    )
+    top_commenters = [
+        SimpleNamespace(username=u.username, comment_count=int(cnt or 0))
+        for u, cnt in top_rows
+    ]
+
     return render_template('story_stats.html',
                          story=story,
                          chapters=chapters,
                          rating_counts=rating_counts,
                          comment_count=comment_count,
-                         total_views=views)
+                         total_views=views,
+                         unique_viewers=unique_viewers,
+                         avg_rating=avg_rating,
+                         avg_time=avg_time,
+                         top_commenters=top_commenters)
 
 @bp.route('/generate_full_story', methods=['POST'])
 @login_required
