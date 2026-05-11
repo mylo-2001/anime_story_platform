@@ -56,6 +56,8 @@ backups/
 # Static files (uploaded by users)
 static/profile_pics/*
 !static/profile_pics/.gitkeep
+frontend/static/profile_pics/*
+!frontend/static/profile_pics/.gitkeep
 
 # Testing
 .pytest_cache/

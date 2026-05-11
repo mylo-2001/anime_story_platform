@@ -2,6 +2,8 @@ import os
 import uuid
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, session
 from flask_login import login_required, current_user
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 try:
     from backend.core.models import db, User
 except ImportError:
@@ -82,8 +84,21 @@ def my_story_stats():
 @login_required
 def edit_profile():
     if request.method == 'POST':
-        current_user.bio = request.form.get('bio', '').strip()
-        current_user.email = request.form.get('email', '').strip()
+        bio = request.form.get('bio', '').strip()
+        email_raw = request.form.get('email', '').strip()
+        email_for_db = email_raw.lower() if email_raw else None
+
+        if email_for_db:
+            conflict = User.query.filter(
+                User.id != current_user.id,
+                func.lower(User.email) == email_for_db,
+            ).first()
+            if conflict:
+                flash('Το email χρησιμοποιείται ήδη από άλλο λογαριασμό. Επιλέξτε διαφορετικό ή αφήστε το κενό.')
+                return redirect(url_for('users.edit_profile'))
+
+        current_user.bio = bio
+        current_user.email = email_for_db
         current_user.instagram_link = _normalize_profile_url(request.form.get('instagram_link'), 'instagram.com')
         current_user.twitter_link = _normalize_profile_url(request.form.get('twitter_link'), 'x.com')
         current_user.website = _normalize_profile_url(request.form.get('website'))
@@ -146,7 +161,13 @@ def edit_profile():
                         flash('Σφάλμα κατά την αποθήκευση της εικόνας. Παρακαλώ δοκιμάστε ξανά.')
                         return redirect(url_for('users.edit_profile'))
 
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash('Αποτυχία αποθήκευσης: το email (ή άλλο πεδίο) υπάρχει ήδη στο σύστημα.')
+            return redirect(url_for('users.edit_profile'))
+
         flash('Το προφίλ ενημερώθηκε επιτυχώς!')
         return redirect(url_for('users.profile', username=current_user.username))
 
