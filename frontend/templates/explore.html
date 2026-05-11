@@ -124,14 +124,21 @@
                             <p class="explore-card-preview">{{ universe.description[:120] }}{% if universe.description|length > 120 %}...{% endif %}</p>
                             <div class="explore-card-meta">
                                 <span><i class="fas fa-user"></i> {{ universe.creator.username }}</span>
-                                <span><i class="fas fa-users"></i> {{ universe.members|length }} μέλη</span>
+                                <span class="explore-universe-members" data-members-count="{{ universe.members|length }}"><i class="fas fa-users"></i> {{ universe.members|length }} μέλη</span>
                             </div>
                         </div>
                     </a>
                     <div class="explore-card-actions">
                         <a href="{{ url_for('universes.universe_detail', universe_id=universe.id) }}" class="btn btn-primary btn-sm">Εξερεύνηση</a>
-                        {% if current_user.is_authenticated %}
-                        <a href="{{ url_for('universes.join_universe', universe_id=universe.id) }}" class="btn btn-outline btn-sm"><i class="fas fa-plus"></i> Γίνε μέλος</a>
+                        {% if current_user.is_authenticated and current_user.id != universe.creator_id %}
+                            {% set is_member = universe.members|selectattr('user_id', 'equalto', current_user.id)|list|length > 0 %}
+                            {% if is_member %}
+                            <span class="btn btn-outline btn-sm explore-member-badge" aria-label="Ήδη μέλος">Μέλος</span>
+                            {% else %}
+                            <button type="button" class="btn btn-outline btn-sm explore-join-btn" data-universe-id="{{ universe.id }}" data-is-public="{{ '1' if universe.is_public else '0' }}" aria-label="Γίνε μέλος στο {{ universe.name }}">
+                                <i class="fas fa-plus"></i> Γίνε μέλος
+                            </button>
+                            {% endif %}
                         {% endif %}
                     </div>
                 </article>
@@ -232,6 +239,77 @@ document.querySelectorAll('.explore-nav-item').forEach(function(link) {
     link.addEventListener('click', function(e) {
         document.querySelectorAll('.explore-nav-item').forEach(function(l) { l.classList.remove('active'); });
         this.classList.add('active');
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    var csrfToken = meta ? (meta.getAttribute('content') || '') : '';
+
+    document.querySelectorAll('.explore-join-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            var button = this;
+            var universeId = button.getAttribute('data-universe-id');
+            var isPublic = button.getAttribute('data-is-public') === '1';
+            var card = button.closest('.explore-card--universe');
+            var originalHTML = button.innerHTML;
+            button.disabled = true;
+
+            fetch('/join_universe/' + universeId, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(function(response) {
+                return response.json().then(function(data) {
+                    return { ok: response.ok, data: data };
+                });
+            })
+            .then(function(result) {
+                if (!result.ok || !result.data.success) {
+                    throw new Error(result.data.error || 'Σφάλμα συμμετοχής');
+                }
+                if (isPublic) {
+                    var status = document.createElement('span');
+                    status.className = 'btn btn-outline btn-sm explore-member-badge';
+                    status.setAttribute('aria-label', 'Μέλος');
+                    status.textContent = 'Μέλος';
+                    button.replaceWith(status);
+
+                    var membersEl = card ? card.querySelector('.explore-universe-members') : null;
+                    if (membersEl) {
+                        var n = (parseInt(membersEl.getAttribute('data-members-count') || '0', 10) || 0) + 1;
+                        membersEl.setAttribute('data-members-count', String(n));
+                        membersEl.innerHTML = '<i class="fas fa-users"></i> ' + n + ' μέλη';
+                    }
+                } else {
+                    button.innerHTML = '<i class="fas fa-check"></i> Αίτημα στάλθηκε';
+                }
+
+                var msg = result.data.message || 'OK';
+                if (window.showNotification) {
+                    window.showNotification(msg, 'success');
+                } else {
+                    alert(msg);
+                }
+            })
+            .catch(function(err) {
+                button.innerHTML = originalHTML;
+                button.disabled = false;
+                var errMsg = err.message || 'Σφάλμα συμμετοχής';
+                if (window.showNotification) {
+                    window.showNotification(errMsg, 'error');
+                } else {
+                    alert(errMsg);
+                }
+            });
+        });
     });
 });
 </script>

@@ -178,6 +178,29 @@ body.dark .hero.home-hero-merged {
   white-space: nowrap;
 }
 
+/* Home feed: collaborative badge as link only when user may append */
+a.badge-collaborative.feed-collab-cta {
+  display: inline-block;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter var(--transition-normal), transform var(--transition-fast);
+}
+
+a.badge-collaborative.feed-collab-cta:hover {
+  filter: brightness(1.08);
+}
+
+a.badge-collaborative.feed-collab-cta:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.badge-collaborative--locked {
+  cursor: default;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
 /* No stories state */
 .no-stories {
   text-align: center;
@@ -219,6 +242,10 @@ body.dark .story-header h4 a:hover {
 
 body.dark .badge-collaborative {
   background: #2563eb;
+}
+
+body.dark a.badge-collaborative.feed-collab-cta:hover {
+  filter: brightness(1.12);
 }
 
 body.dark .no-stories p {

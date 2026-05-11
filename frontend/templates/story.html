@@ -646,23 +646,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Add CSS animations
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        @keyframes slideOut {
-            from { transform: translateX(0); opacity: 1; }
-            to { transform: translateX(100%); opacity: 0; }
-        }
-    `;
-    document.head.appendChild(style);
-});
-
-// Handle continue story form submission
-document.addEventListener('DOMContentLoaded', function() {
+    // Handle continue story form submission (same DOMContentLoaded so csrfToken, readJsonResponse, showMessage are in scope)
     const continueStoryForm = document.querySelector('.continue-story-form');
     if (continueStoryForm) {
         continueStoryForm.addEventListener('submit', function(e) {
@@ -684,8 +668,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             e.preventDefault();
             const formData = new FormData(this);
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            
+
             fetch(this.getAttribute('action'), {
                 method: 'POST',
                 headers: {
@@ -726,11 +709,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 }
             });
-            
+
             return false;
         });
     }
-    
+
     // Handle comment submit via AJAX (no page refresh)
     const commentForm = document.querySelector('.comment-form');
     if (commentForm) {
@@ -787,7 +770,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     }
-    
+
     // Remove all required attributes to prevent browser validation for other forms
     const otherForms = document.querySelectorAll('.rating-form, .poll-form, .like-form, .continue-story-form');
     otherForms.forEach(form => {
@@ -802,24 +785,38 @@ document.addEventListener('DOMContentLoaded', function() {
                 this.setCustomValidity('');
             });
         });
-        
+
         // Remove error classes from form groups
         const formGroups = form.querySelectorAll('.form-group');
         formGroups.forEach(group => {
             group.classList.remove('has-error', 'has-success');
         });
-        
+
         // Hide all error messages
         const errorMessages = form.querySelectorAll('.form-error-message');
         errorMessages.forEach(msg => {
             msg.style.display = 'none';
         });
-        
+
         // Prevent form validation
         form.addEventListener('invalid', function(e) {
             e.preventDefault();
         }, true);
     });
+
+    // Add CSS animations
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    `;
+    document.head.appendChild(style);
 });
 </script>
 {% endblock %}

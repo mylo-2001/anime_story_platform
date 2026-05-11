@@ -30,7 +30,13 @@
                     <div class="story-header">
                         <h4><a href="{{ url_for('stories.story_detail', story_id=story.id) }}">{{ story.title }}</a></h4>
                         {% if story.is_collaborative %}
-                        <span class="badge badge-collaborative">Συνεργατική</span>
+                            {# Same rules as backend _can_continue_story: author; or collab with no fixed collaborators (open); or listed collaborator #}
+                            {% set can_continue_feed = (story.author.id == current_user.id) or (story.collaborators.count() == 0) or (current_user in story.collaborators.all()) %}
+                            {% if can_continue_feed %}
+                            <a href="{{ url_for('stories.append_story', story_id=story.id) }}" class="badge badge-collaborative feed-collab-cta" title="Συνέχισε την ιστορία">Συνεργατική</a>
+                            {% else %}
+                            <span class="badge badge-collaborative badge-collaborative--locked" title="Μόνο οι συνεργάτες αυτής της ιστορίας μπορούν να συνεχίσουν">Συνεργατική</span>
+                            {% endif %}
                         {% endif %}
                     </div>
                     <p class="story-excerpt">{{ story.content[:150] }}...</p>
